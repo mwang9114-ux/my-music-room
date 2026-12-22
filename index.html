@@ -966,23 +966,35 @@
       const walkRing = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.21, 32), walkRingMat);
       walkRing.rotation.x = -Math.PI / 2; walkRing.position.y = 0.025; scene.add(walkRing);
 
-      // 第一人称平视状态（真正走进屋子里！）
-      const FP_PRESETS = {
-        walk:    { x: 0.25, y: 1.54, z: 3.35, yaw: 0.06,  pitch: -0.10 },
-        sofa:    { x: -0.58, y: 1.08, z: 2.28, yaw: -0.10, pitch: -0.06 },
-        console: { x: 0.22, y: 1.32, z: -0.45, yaw: 0.08,  pitch: -0.22 },
-        piano:   { x: -1.45, y: 1.24, z: 0.65, yaw: 0.45,  pitch: -0.22 },
-        guitar:  { x: 1.35, y: 1.28, z: 0.55, yaw: -0.78, pitch: -0.18 },
-        kalimba: { x: 0.0,  y: 1.04, z: 1.85, yaw: 0.0,   pitch: -0.38 }
-      };
+      // 第三人称角色操控：镜头始终跟着“你”在屋里走动！
       let viewMode = 'walk'; // 'walk' | 'sofa' | 'console' | 'piano' | 'guitar' | 'kalimba' | 'room'
-      let fpCur = { ...FP_PRESETS.walk }, fpTgt = { ...FP_PRESETS.walk };
-      let walkDest = null;
+      let followYaw = 0.12, followPitch = 1.26, followDist = 3.0;
+      let camLookCur = new THREE.Vector3(0, 1.0, 1.5);
+      let camPosCur = new THREE.Vector3(0.4, 2.0, 4.4);
+      let userMoved = false;
       const moveKeys = { fwd: false, back: false, left: false, right: false };
 
+      // 初始站在屋里地毯前侧
+      charTgt = { x: 0.0, z: 1.85, rotY: 0.0, pose: 'stand' };
+      charPose = 'stand';
+      character.position.set(charTgt.x, 0, charTgt.z);
+      character.rotation.y = charTgt.rotY;
+
+      // 站位时的舒适跟随镜头
+      const STATION_CAM = {
+        sofa:    { yaw: 0.52, pitch: 1.25, dist: 3.1, ty: 0.85 },
+        console: { yaw: 0.36, pitch: 1.24, dist: 2.8, ty: 0.92 },
+        piano:   { yaw: -0.58, pitch: 1.22, dist: 2.9, ty: 0.88 },
+        guitar:  { yaw: 0.62, pitch: 1.22, dist: 2.8, ty: 0.90 },
+        kalimba: { yaw: 0.35, pitch: 1.15, dist: 2.5, ty: 0.72 }
+      };
+
+      const walkTipEl = document.getElementById('walkTip');
+      if (walkTipEl) walkTipEl.textContent = 'WASD / 方向键 / 点地面 控制人物走动 · 拖动旋转视角';
+
       function clampInsideRoom(x, z) {
-        let nx = Math.max(-3.65, Math.min(3.65, x));
-        let nz = Math.max(-1.18, Math.min(3.75, z));
+        let nx = Math.max(-3.6, Math.min(3.6, x));
+        let nz = Math.max(-1.25, Math.min(3.55, z));
         // 温柔避开茶几 (0, 1.15)
         if (Math.abs(nx) < 0.92 && Math.abs(nz - 1.15) < 0.52) {
           if (Math.abs(nx) / 0.92 > Math.abs(nz - 1.15) / 0.52) nx = nx >= 0 ? 0.92 : -0.92;
@@ -999,14 +1011,14 @@
         if (dir) {
           moveKeys[dir] = true;
           if (viewMode !== 'walk' && viewMode !== 'room') setView('walk', true);
-          walkDest = null;
+          userMoved = true;
         }
       });
       window.addEventListener('keyup', e => { const dir = keyMap[e.code]; if (dir) moveKeys[dir] = false; });
 
       document.querySelectorAll('.wp-btn').forEach(btn => {
         const dir = btn.dataset.dir;
-        const on = e => { e.preventDefault(); moveKeys[dir] = true; btn.classList.add('held'); walkDest = null; if (viewMode !== 'walk') setView('walk', true); };
+        const on = e => { e.preventDefault(); moveKeys[dir] = true; btn.classList.add('held'); userMoved = true; if (viewMode !== 'walk') setView('walk', true); };
         const off = e => { e.preventDefault(); moveKeys[dir] = false; btn.classList.remove('held'); };
         btn.addEventListener('pointerdown', on);
         btn.addEventListener('pointerup', off);
@@ -1019,14 +1031,23 @@
         if (name === 'room') {
           camTgt = { ...VIEWS.room };
         } else if (name === 'walk') {
-          if (!keepPos) fpTgt = { ...FP_PRESETS.walk };
-          walkDest = null;
-        } else if (FP_PRESETS[name]) {
-          fpTgt = { ...FP_PRESETS[name] };
-          walkDest = null;
+          followDist = 3.0;
+          followPitch = 1.26;
+          if (!keepPos) {
+            charPose = 'stand';
+          } else {
+            charPose = 'stand';
+            charTgt.pose = 'stand';
+          }
+        } else if (CHAR_SPOTS[name]) {
+          charTgt = { ...CHAR_SPOTS[name] };
+          charPose = charTgt.pose;
+          if (STATION_CAM[name]) {
+            followYaw = STATION_CAM[name].yaw;
+            followPitch = STATION_CAM[name].pitch;
+            followDist = STATION_CAM[name].dist;
+          }
         }
-        charTgt = { ...(CHAR_SPOTS[name === 'walk' ? 'sofa' : name] || CHAR_SPOTS.sofa) };
-        charPose = charTgt.pose;
 
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
@@ -1050,9 +1071,8 @@
           camTgt.theta = Math.max(-1.25, Math.min(1.25, camTgt.theta - dx * 0.0052));
           camTgt.phi = Math.max(0.65, Math.min(1.48, camTgt.phi - dy * 0.0042));
         } else {
-          // 第一人称自然转头环顾四周！
-          fpTgt.yaw -= dx * 0.0055;
-          fpTgt.pitch = Math.max(-0.85, Math.min(0.68, fpTgt.pitch - dy * 0.0045));
+          followYaw -= dx * 0.006;
+          followPitch = Math.max(0.75, Math.min(1.48, followPitch - dy * 0.0045));
         }
       });
       window.addEventListener('pointerup', e => {
@@ -1070,19 +1090,15 @@
               setView(hits[0].object.userData.view);
             }
           } else if (viewMode !== 'room') {
-            // 点击地面或地毯，亲自走过去！
+            // 点击地面，直接让人物走过去！
             const fHits = raycaster.intersectObjects([floor, rug], false);
             if (fHits.length > 0) {
               const p = fHits[0].point;
               const [cx, cz] = clampInsideRoom(p.x, p.z);
-              walkDest = { x: cx, z: cz };
+              if (viewMode !== 'walk') setView('walk', true);
+              charTgt.x = cx; charTgt.z = cz; charTgt.pose = 'stand'; charPose = 'stand';
               walkRing.position.set(cx, 0.025, cz);
-              walkRingMat.opacity = 0.85;
-              if (viewMode !== 'walk') {
-                fpTgt.y = 1.54;
-                setView('walk', true);
-                walkDest = { x: cx, z: cz };
-              }
+              walkRingMat.opacity = 0.9;
             }
           }
         }
@@ -1126,12 +1142,55 @@
       function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
       window.addEventListener('resize', resize);
 
-      let lastT = performance.now(), tAcc = 0, stepPhase = 0;
+      let lastT = performance.now(), tAcc = 0;
       const lerp = (a, b, k) => a + (b - a) * k;
 
       function animate(ts) {
         const dt = Math.min(0.05, Math.max(0.001, (ts - lastT)/1000)); lastT = ts; tAcc += dt;
 
+        // 直接操控角色前后左右走动（相对当前镜头朝向）
+        const manualInput = moveKeys.fwd || moveKeys.back || moveKeys.left || moveKeys.right;
+        if (manualInput && viewMode !== 'room') {
+          const spd = 2.6 * dt;
+          const fwdX = -Math.sin(followYaw), fwdZ = -Math.cos(followYaw);
+          const rightX = Math.cos(followYaw), rightZ = -Math.sin(followYaw);
+          let mx = 0, mz = 0;
+          if (moveKeys.fwd)   { mx += fwdX; mz += fwdZ; }
+          if (moveKeys.back)  { mx -= fwdX; mz -= fwdZ; }
+          if (moveKeys.left)  { mx -= rightX; mz -= rightZ; }
+          if (moveKeys.right) { mx += rightX; mz += rightZ; }
+          const ml = Math.hypot(mx, mz) || 1;
+          const [nx, nz] = clampInsideRoom(character.position.x + (mx / ml) * spd, character.position.z + (mz / ml) * spd);
+          charTgt.x = nx; charTgt.z = nz;
+          charTgt.rotY = Math.atan2(-(mx / ml), -(mz / ml));
+          charPose = 'stand';
+          character.position.x = nx;
+          character.position.z = nz;
+        }
+
+        // 人物自然位移 + 绕开茶几 + 正确朝向 (-Z 为正前方)
+        let dx = charTgt.x - character.position.x, dz = charTgt.z - character.position.z;
+        const dist = Math.hypot(dx, dz);
+        const walking = manualInput || dist > 0.08;
+        if (!manualInput && dist > 0.08) {
+          const nearTable = Math.abs(character.position.x) < 0.92 && Math.abs(character.position.z - 1.15) < 0.56;
+          if (nearTable) dx += (character.position.x >= 0 ? 1.15 : -1.15);
+          const stepLen = Math.min(dist, dt * 3.8);
+          const nd = Math.hypot(dx, dz) || 1;
+          character.position.x += (dx / nd) * stepLen;
+          character.position.z += (dz / nd) * stepLen;
+        } else if (!manualInput) {
+          character.position.x = lerp(character.position.x, charTgt.x, Math.min(1, dt * 8));
+          character.position.z = lerp(character.position.z, charTgt.z, Math.min(1, dt * 8));
+        }
+        const desiredRot = (dist > 0.08 && !manualInput) ? Math.atan2(-dx, -dz) : charTgt.rotY;
+        let rotDiff = desiredRot - character.rotation.y;
+        while (rotDiff > Math.PI) rotDiff -= Math.PI * 2;
+        while (rotDiff < -Math.PI) rotDiff += Math.PI * 2;
+        character.rotation.y += rotDiff * Math.min(1, dt * 8.0);
+        walkRingMat.opacity = Math.max(0, walkRingMat.opacity - dt * 1.15);
+
+        // 第三人称平滑跟随镜头（俯视按钮仍可切回全景）
         if (viewMode === 'room') {
           const ck = Math.min(1, dt * 4.2);
           camCur.theta = lerp(camCur.theta, camTgt.theta, ck);
@@ -1147,70 +1206,21 @@
           );
           camera.lookAt(camCur.tx, camCur.ty, camCur.tz);
         } else {
-          // 键盘 / 触控行走更新
-          let isMovingSelf = false;
-          const speed = 2.4 * dt;
-          const fwdX = -Math.sin(fpTgt.yaw), fwdZ = -Math.cos(fpTgt.yaw);
-          const rightX = Math.cos(fpTgt.yaw), rightZ = -Math.sin(fpTgt.yaw);
-          if (moveKeys.fwd)   { fpTgt.x += fwdX * speed; fpTgt.z += fwdZ * speed; isMovingSelf = true; }
-          if (moveKeys.back)  { fpTgt.x -= fwdX * speed; fpTgt.z -= fwdZ * speed; isMovingSelf = true; }
-          if (moveKeys.left)  { fpTgt.x -= rightX * speed; fpTgt.z -= rightZ * speed; isMovingSelf = true; }
-          if (moveKeys.right) { fpTgt.x += rightX * speed; fpTgt.z += rightZ * speed; isMovingSelf = true; }
-
-          if (walkDest) {
-            const wdx = walkDest.x - fpTgt.x, wdz = walkDest.z - fpTgt.z;
-            const wd = Math.hypot(wdx, wdz);
-            if (wd < 0.08) walkDest = null;
-            else {
-              const s = Math.min(wd, 2.5 * dt);
-              fpTgt.x += (wdx / wd) * s;
-              fpTgt.z += (wdz / wd) * s;
-              isMovingSelf = true;
-            }
-          }
-          if (isMovingSelf) {
-            [fpTgt.x, fpTgt.z] = clampInsideRoom(fpTgt.x, fpTgt.z);
-            stepPhase += dt * 8.5;
-          }
-          walkRingMat.opacity = Math.max(0, walkRingMat.opacity - dt * 1.1);
-
-          const fk = Math.min(1, dt * 6.5);
-          fpCur.x     = lerp(fpCur.x, fpTgt.x, fk);
-          fpCur.y     = lerp(fpCur.y, fpTgt.y, fk);
-          fpCur.z     = lerp(fpCur.z, fpTgt.z, fk);
-          fpCur.yaw   = lerp(fpCur.yaw, fpTgt.yaw, Math.min(1, dt * 9));
-          fpCur.pitch = lerp(fpCur.pitch, fpTgt.pitch, Math.min(1, dt * 9));
-
-          const bob = isMovingSelf ? Math.sin(stepPhase) * 0.028 : Math.sin(tAcc * 1.3) * 0.008;
-          camera.position.set(fpCur.x, fpCur.y + bob, fpCur.z);
-          const lookDist = 2.0;
-          const lx = fpCur.x - Math.sin(fpCur.yaw) * Math.cos(fpCur.pitch) * lookDist;
-          const ly = fpCur.y + bob + Math.sin(fpCur.pitch) * lookDist;
-          const lz = fpCur.z - Math.cos(fpCur.yaw) * Math.cos(fpCur.pitch) * lookDist;
-          camera.lookAt(lx, ly, lz);
+          const targetY = STATION_CAM[viewMode]?.ty ?? 0.96;
+          const desiredLook = new THREE.Vector3(character.position.x, targetY, character.position.z);
+          const ox = Math.sin(followYaw) * Math.sin(followPitch) * followDist;
+          const oy = Math.cos(followPitch) * followDist;
+          const oz = Math.cos(followYaw) * Math.sin(followPitch) * followDist;
+          const desiredPos = new THREE.Vector3(
+            Math.max(-3.85, Math.min(3.85, desiredLook.x + ox)),
+            Math.max(0.75, Math.min(3.4, desiredLook.y + oy)),
+            Math.max(-1.85, Math.min(4.45, desiredLook.z + oz))
+          );
+          camLookCur.lerp(desiredLook, Math.min(1, dt * 6.5));
+          camPosCur.lerp(desiredPos, Math.min(1, dt * 5.2));
+          camera.position.copy(camPosCur);
+          camera.lookAt(camLookCur);
         }
-
-        // 人物自然位移 + 绕开茶几 + 正确朝向 (-Z 为正前方)
-        let dx = charTgt.x - character.position.x, dz = charTgt.z - character.position.z;
-        const dist = Math.hypot(dx, dz);
-        const walking = dist > 0.08;
-        if (walking) {
-          // 简易茶几避让：靠近茶几 (0, 1.15) 时向外侧轻绕
-          const nearTable = Math.abs(character.position.x) < 0.92 && Math.abs(character.position.z - 1.15) < 0.56;
-          if (nearTable) dx += (character.position.x >= 0 ? 1.15 : -1.15);
-          const stepLen = Math.min(dist, dt * 4.2);
-          const nd = Math.hypot(dx, dz) || 1;
-          character.position.x += (dx / nd) * stepLen;
-          character.position.z += (dz / nd) * stepLen;
-        } else {
-          character.position.x = lerp(character.position.x, charTgt.x, Math.min(1, dt * 8));
-          character.position.z = lerp(character.position.z, charTgt.z, Math.min(1, dt * 8));
-        }
-        const desiredRot = walking ? Math.atan2(-dx, -dz) : charTgt.rotY;
-        let rotDiff = desiredRot - character.rotation.y;
-        while (rotDiff > Math.PI) rotDiff -= Math.PI * 2;
-        while (rotDiff < -Math.PI) rotDiff += Math.PI * 2;
-        character.rotation.y += rotDiff * Math.min(1, dt * 6.0);
 
         const playingNow = isRecPlaying || (musicAudioEl && !musicAudioEl.paused);
         let low = 0;
