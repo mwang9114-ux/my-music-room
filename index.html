@@ -804,7 +804,7 @@
 
       const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.54, 16), sweaterMat); torso.position.y = 0.86; torso.castShadow = true; character.add(torso);
       const headGrp = new THREE.Group(); headGrp.position.y = 1.32;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 20), skinMat); head.castShadow = true; headGrp.add(head);
+      const charHead = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 20), skinMat); charHead.castShadow = true; headGrp.add(charHead);
       const hair = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 16, 0, Math.PI*2, 0, Math.PI*0.62), hairMat); hair.position.y = 0.03; headGrp.add(hair);
       // 眼睛
       [-0.065, 0.065].forEach(ex => {
