@@ -660,14 +660,35 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
 
       const scene = new THREE.Scene();
+
+      // 程序化暖调录音棚环境反射贴图 (PMREM) — 让黑胶、金属、黄铜、木地板反射真实空间光影！
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x1f1c1a);
+      const envPanels = [
+        { pos: [0, 6, -4],  rot: [Math.PI/2, 0, 0], size: [10, 6], col: 0xffdfba }, // 柔和窗光
+        { pos: [-6, 2, 0],  rot: [0, Math.PI/2, 0], size: [6, 5],  col: 0xffc88a }, // 暖落地灯反射
+        { pos: [6, 2.5, 0], rot: [0, -Math.PI/2, 0],size: [6, 5],  col: 0x9aaec4 }, // 冷侧补光
+        { pos: [0, 3, 6],   rot: [0, Math.PI, 0],   size: [8, 4],  col: 0x4b4440 }  // 后方柔和暗面
+      ];
+      envPanels.forEach(p => {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(p.size[0], p.size[1]),
+          new THREE.MeshBasicMaterial({ color: p.col, side: THREE.DoubleSide })
+        );
+        m.position.set(...p.pos); m.rotation.set(...p.rot); envScene.add(m);
+      });
+      scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+      pmrem.dispose();
+
       const MOODS = [
-        { label: '深夜暖光', bg: 0x131418, lamp: 0xeab882, hemiTop: 0x7b869c, hemiBot: 0x261f1a, accent: 0xd8a673, rain: true, exp: 1.18 },
-        { label: '银灰晨光', bg: 0x9aa4ae, lamp: 0xfff4e4, hemiTop: 0xf6f8fa, hemiBot: 0x7a756f, accent: 0xe0c4a0, rain: false, exp: 1.08 },
-        { label: '绯暮胶片', bg: 0x231b23, lamp: 0xe6a580, hemiTop: 0xc29294, hemiBot: 0x241c1c, accent: 0xe2a882, rain: false, exp: 1.16 }
+        { label: '深夜暖光', bg: 0x131418, lamp: 0xeab882, hemiTop: 0x7b869c, hemiBot: 0x261f1a, accent: 0xd8a673, shaft: 0x8ea4c8, shaftOp: 0.09, rain: true, exp: 1.22 },
+        { label: '银灰晨光', bg: 0x9aa4ae, lamp: 0xfff4e4, hemiTop: 0xf6f8fa, hemiBot: 0x7a756f, accent: 0xe0c4a0, shaft: 0xfff4e2, shaftOp: 0.14, rain: false, exp: 1.12 },
+        { label: '绯暮胶片', bg: 0x231b23, lamp: 0xe6a580, hemiTop: 0xc29294, hemiBot: 0x241c1c, accent: 0xe2a882, shaft: 0xe8a88c, shaftOp: 0.13, rain: false, exp: 1.18 }
       ];
       let moodIdx = 0;
       scene.background = new THREE.Color(MOODS[0].bg);
-      scene.fog = new THREE.FogExp2(MOODS[0].bg, 0.028);
+      scene.fog = new THREE.FogExp2(MOODS[0].bg, 0.026);
 
       const camera = new THREE.PerspectiveCamera(56, 16 / 9, 0.08, 80);
 
@@ -682,25 +703,40 @@
       };
       let camCur = { ...VIEWS.room }, camTgt = { ...VIEWS.room };
 
-      const hemi = new THREE.HemisphereLight(MOODS[0].hemiTop, MOODS[0].hemiBot, 0.92); scene.add(hemi);
-      const winKey = new THREE.DirectionalLight(0xffe6cc, 1.25); winKey.position.set(1.2, 4.6, -4.5); winKey.castShadow = true; winKey.shadow.mapSize.set(1024, 1024); scene.add(winKey);
-      const lampLight = new THREE.PointLight(MOODS[0].lamp, 3.6, 13, 1.5); lampLight.position.set(-3.25, 2.25, -1.35); lampLight.castShadow = true; scene.add(lampLight);
-      const rightFill = new THREE.PointLight(0xd8c3a5, 1.65, 10, 1.6); rightFill.position.set(2.9, 2.1, -0.8); scene.add(rightFill);
-      const pendantLight = new THREE.PointLight(0xffcf94, 2.4, 9, 1.5); pendantLight.position.set(0, 2.55, 1.15); scene.add(pendantLight);
-      const coveLight = new THREE.PointLight(0xd8a673, 2.2, 9, 1.5); coveLight.position.set(0, 2.15, -1.6); scene.add(coveLight);
+      const hemi = new THREE.HemisphereLight(MOODS[0].hemiTop, MOODS[0].hemiBot, 0.96); scene.add(hemi);
+      const winKey = new THREE.DirectionalLight(0xffe6cc, 1.38); winKey.position.set(1.2, 4.6, -4.5); winKey.castShadow = true; winKey.shadow.mapSize.set(1024, 1024); scene.add(winKey);
+      const lampLight = new THREE.PointLight(MOODS[0].lamp, 3.8, 13, 1.5); lampLight.position.set(-3.25, 2.25, -1.35); lampLight.castShadow = true; scene.add(lampLight);
+      const rightFill = new THREE.PointLight(0xd8c3a5, 1.75, 10, 1.6); rightFill.position.set(2.9, 2.1, -0.8); scene.add(rightFill);
+      const pendantLight = new THREE.PointLight(0xffcf94, 2.5, 9, 1.5); pendantLight.position.set(0, 2.55, 1.15); scene.add(pendantLight);
+      const coveLight = new THREE.PointLight(0xd8a673, 2.3, 9, 1.5); coveLight.position.set(0, 2.15, -1.6); scene.add(coveLight);
 
-      // 材质库
-      const floorMat = new THREE.MeshStandardMaterial({ map: oakFloorTex, bumpMap: oakBumpTex, bumpScale: 0.018, roughness: 0.44, metalness: 0.06 });
-      const walnutMat = new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.40, metalness: 0.08 });
-      const spruceMat = new THREE.MeshStandardMaterial({ map: spruceTex, roughness: 0.36, metalness: 0.04 });
-      const wallMat = new THREE.MeshStandardMaterial({ map: plasterTex, bumpMap: plasterBump, bumpScale: 0.01, roughness: 0.92 });
-      const blkSteel = new THREE.MeshStandardMaterial({ color: 0x18191c, roughness: 0.4, metalness: 0.58 });
-      const sofaMat = new THREE.MeshStandardMaterial({ map: boucleTex, roughness: 0.94 });
-      const creamMat = new THREE.MeshStandardMaterial({ color: 0xdad2c6, roughness: 0.92 });
-      const rugMat = new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.98 });
-      const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbc4bc, roughness: 0.2, metalness: 0.9 });
-      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd8a86e, roughness: 0.28, metalness: 0.85 });
-      const amberGlow = new THREE.MeshStandardMaterial({ color: 0xd8a673, emissive: 0xd8a673, emissiveIntensity: 0.72, roughness: 0.3 });
+      // 柔和发光光晕贴图（模拟后期 Bloom 辉光，零性能负担）
+      const glowTex = makeTex(128, 128, (ctx, w, h) => {
+        const g = ctx.createRadialGradient(w/2, h/2, 2, w/2, h/2, w/2);
+        g.addColorStop(0, 'rgba(255,232,196,0.9)');
+        g.addColorStop(0.28, 'rgba(242,190,128,0.38)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      });
+      function addGlowHalo(x, y, z, scale, colorHex, opacity = 0.65) {
+        const sm = new THREE.SpriteMaterial({ map: glowTex, color: colorHex, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+        const sp = new THREE.Sprite(sm);
+        sp.position.set(x, y, z); sp.scale.set(scale, scale, 1);
+        scene.add(sp); return sp;
+      }
+
+      // 材质库（配合环境反射贴图提升真实光泽）
+      const floorMat = new THREE.MeshStandardMaterial({ map: oakFloorTex, bumpMap: oakBumpTex, bumpScale: 0.02, roughness: 0.34, metalness: 0.08, envMapIntensity: 0.9 });
+      const walnutMat = new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.34, metalness: 0.1, envMapIntensity: 0.95 });
+      const spruceMat = new THREE.MeshStandardMaterial({ map: spruceTex, roughness: 0.28, metalness: 0.06, envMapIntensity: 1.0 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: plasterTex, bumpMap: plasterBump, bumpScale: 0.012, roughness: 0.9, envMapIntensity: 0.35 });
+      const blkSteel = new THREE.MeshStandardMaterial({ color: 0x18191c, roughness: 0.32, metalness: 0.68, envMapIntensity: 1.2 });
+      const sofaMat = new THREE.MeshStandardMaterial({ map: boucleTex, roughness: 0.94, envMapIntensity: 0.3 });
+      const creamMat = new THREE.MeshStandardMaterial({ color: 0xdad2c6, roughness: 0.9, envMapIntensity: 0.35 });
+      const rugMat = new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.98, envMapIntensity: 0.2 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0xd4cdc5, roughness: 0.16, metalness: 0.94, envMapIntensity: 1.4 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xdba970, roughness: 0.22, metalness: 0.9, envMapIntensity: 1.35 });
+      const amberGlow = new THREE.MeshStandardMaterial({ color: 0xd8a673, emissive: 0xd8a673, emissiveIntensity: 0.85, roughness: 0.25 });
 
       // 建筑外壳（地板 + 天花木梁 + 墙面 + 踢脚线 + 地毯）
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floorMat); floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
@@ -741,6 +777,49 @@
         g.computeVertexNormals();
         const cm = new THREE.Mesh(g, curtainMat); cm.position.set(side, 2.4, -2.28); scene.add(cm);
       });
+
+      // 落地窗微妙玻璃反光层
+      const glassPane = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.88, 2.52),
+        new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.06, metalness: 0.1, reflectivity: 0.9, depthWrite: false })
+      );
+      glassPane.position.set(0, 2.45, -2.43); scene.add(glassPane);
+
+      // 体积感窗户斜射光束（空气感灵魂！）
+      const shaftTex = makeTex(128, 256, (ctx, w, h) => {
+        ctx.clearRect(0, 0, w, h);
+        const vg = ctx.createLinearGradient(0, 0, 0, h);
+        vg.addColorStop(0, 'rgba(255,244,224,0.85)');
+        vg.addColorStop(0.42, 'rgba(255,232,196,0.28)');
+        vg.addColorStop(1, 'rgba(255,232,196,0)');
+        ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+        // 水平方向柔边羽化，避免出现光束平面硬边缘
+        ctx.globalCompositeOperation = 'destination-in';
+        const hg = ctx.createLinearGradient(0, 0, w, 0);
+        hg.addColorStop(0, 'rgba(0,0,0,0)');
+        hg.addColorStop(0.28, 'rgba(0,0,0,1)');
+        hg.addColorStop(0.72, 'rgba(0,0,0,1)');
+        hg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = hg; ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+      });
+      const shaftMat = new THREE.MeshBasicMaterial({
+        map: shaftTex, color: MOODS[0].shaft, transparent: true, opacity: MOODS[0].shaftOp,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      });
+      const lightShafts = [];
+      [-0.9, 0.25, 1.1].forEach((sx, idx) => {
+        const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.15 - idx * 0.12, 4.4), shaftMat);
+        sm.position.set(sx, 1.75, -0.85);
+        sm.rotation.set(-0.62, 0.08, -0.14);
+        scene.add(sm); lightShafts.push(sm);
+      });
+
+      // 暖色灯光辉光光晕（落地灯 / 吊灯 / 电子管）
+      const floorLampHalo = addGlowHalo(-3.25, 2.2, -1.35, 1.65, MOODS[0].lamp, 0.58);
+      const pendantHalo = addGlowHalo(0, 2.66, 1.15, 1.25, 0xffd29a, 0.48);
+      const tubeHaloL = addGlowHalo(0.64, 0.90, -1.82, 0.28, 0xffb268, 0.65);
+      const tubeHaloR = addGlowHalo(0.76, 0.90, -1.82, 0.28, 0xffb268, 0.65);
 
       const clickables = [];
       const tag = (o, v) => { o.traverse(c => { if (c.isMesh) c.userData.view = v; }); clickables.push(o); };
@@ -899,18 +978,30 @@
       const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.165, 0.54, 20), knitMat); torso.position.y = 0.28; torso.castShadow = true; spine.add(torso);
       const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.08, 16), knitMat); collar.position.y = 0.57; spine.add(collar);
 
+      const charNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.09, 14), skinMat); charNeck.position.y = 0.62; spine.add(charNeck);
       const headGrp = new THREE.Group(); headGrp.position.y = 0.72;
-      const charHead = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 24), skinMat); charHead.castShadow = true; headGrp.add(charHead);
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.165, 22, 16, 0, Math.PI*2, 0, Math.PI*0.6), hairMat); hair.position.y = 0.03; headGrp.add(hair);
-      // 双眼（支持自然眨眼！）
-      const eyes = [];
-      [-0.055, 0.055].forEach(ex => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 10), new THREE.MeshBasicMaterial({ color: 0x1a1512 }));
-        eye.position.set(ex, 0.0, -0.142); headGrp.add(eye); eyes.push(eye);
+      const charHead = new THREE.Mesh(new THREE.SphereGeometry(0.152, 28, 28), skinMat); charHead.scale.set(0.96, 1.04, 0.96); charHead.castShadow = true; headGrp.add(charHead);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.165, 24, 18, 0, Math.PI*2, 0, Math.PI*0.6), hairMat); hair.position.y = 0.032; headGrp.add(hair);
+      // 柔和额发体积
+      const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), hairMat); fringe.position.set(0, 0.09, -0.095); fringe.scale.set(1.2, 0.42, 0.55); headGrp.add(fringe);
+      // 双耳
+      [-0.145, 0.145].forEach(ex => {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), skinMat); ear.position.set(ex, -0.008, 0.01); headGrp.add(ear);
       });
-      // 极简银色头戴耳机
-      const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.014, 8, 26, Math.PI), metalMat); hpBand.position.y = 0.02; headGrp.add(hpBand);
-      [-0.165, 0.165].forEach(hx => { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.038, 18), blkSteel); cup.rotation.z = Math.PI/2; cup.position.set(hx, 0, 0); headGrp.add(cup); });
+      // 双眼与柔和眉毛（支持自然眨眼）
+      const eyes = [];
+      [-0.052, 0.052].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), new THREE.MeshBasicMaterial({ color: 0x1a1512 }));
+        eye.position.set(ex, -0.002, -0.138); headGrp.add(eye); eyes.push(eye);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.007, 0.01), hairMat);
+        brow.position.set(ex, 0.034, -0.136); brow.rotation.z = ex < 0 ? 0.08 : -0.08; headGrp.add(brow);
+      });
+      // 精致金属边监听耳机
+      const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.014, 10, 28, Math.PI), metalMat); hpBand.position.y = 0.024; headGrp.add(hpBand);
+      [-0.164, 0.164].forEach(hx => {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.04, 20), blkSteel); cup.rotation.z = Math.PI/2; cup.position.set(hx, 0, 0); headGrp.add(cup);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.005, 8, 20), metalMat); ring.rotation.y = Math.PI/2; ring.position.set(hx + (hx < 0 ? -0.021 : 0.021), 0, 0); headGrp.add(ring);
+      });
       spine.add(headGrp);
 
       // 关节手臂（加圆润肩关节球，杜绝断臂缝隙！）
@@ -974,8 +1065,8 @@
       let userMoved = false;
       const moveKeys = { fwd: false, back: false, left: false, right: false };
 
-      // 初始站在屋里地毯前侧
-      charTgt = { x: 0.0, z: 1.85, rotY: 0.0, pose: 'stand' };
+      // 初始站在地毯右侧开阔处（不被沙发背与茶几遮挡）
+      charTgt = { x: 1.05, z: 1.45, rotY: 0.35, pose: 'stand' };
       charPose = 'stand';
       character.position.set(charTgt.x, 0, charTgt.z);
       character.rotation.y = charTgt.rotY;
@@ -1134,6 +1225,8 @@
         scene.background.setHex(m.bg); scene.fog.color.setHex(m.bg);
         skyMat.map = skyTextures[moodIdx]; skyMat.needsUpdate = true;
         lampLight.color.setHex(m.lamp); hemi.color.setHex(m.hemiTop); hemi.groundColor.setHex(m.hemiBot);
+        shaftMat.color.setHex(m.shaft); shaftMat.opacity = m.shaftOp;
+        floorLampHalo.material.color.setHex(m.lamp);
         rainPts.visible = m.rain; renderer.toneMappingExposure = m.exp;
         specBars.forEach(b => { b.material.color.setHex(m.accent); b.material.emissive.setHex(m.accent); });
         document.getElementById('moodBtn').textContent = m.label;
@@ -1290,6 +1383,11 @@
         else armPivot.rotation.y = lerp(armPivot.rotation.y, -0.12, dt*4);
         woofers.forEach(w => w.position.z = 0.16 + energyLow * 0.042);
         coveLight.intensity = 1.9 + energyLow * 1.1 + energyMid * 0.6;
+        const tubePulse = 0.52 + 0.14 * Math.sin(tAcc * 2.4) + energyLow * 0.25 + energyMid * 0.18;
+        tubeHaloL.material.opacity = tubePulse;
+        tubeHaloR.material.opacity = tubePulse;
+        floorLampHalo.material.opacity = 0.50 + energyLow * 0.12;
+        pendantHalo.material.opacity = 0.42 + energyMid * 0.12;
         for (let i = 0; i < 8; i++) { keyHit3D[i] = Math.max(0, keyHit3D[i]-dt*3.5); pKeys3D[i].mesh.position.y = 0.785 - keyHit3D[i]*0.018; pKeys3D[i].mat.emissiveIntensity = keyHit3D[i]*0.8; }
         for (let i = 0; i < specBars.length; i++) {
           const v = (analyser && playingNow) ? (freqData[i%freqData.length]/255) : (0.04 + 0.03*Math.sin(tAcc*1.6+i*0.4));
