@@ -19,13 +19,12 @@
     canvas#gl:active { cursor: grabbing; }
 
     .glass {
-      background: rgba(24, 19, 16, 0.58);
+      background: rgba(24, 19, 16, 0.60);
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 232, 200, 0.16);
       box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* 顶部极简导航 */
     .top-bar {
       position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
@@ -45,11 +44,10 @@
     .title-text { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: #fff6ea; }
     .top-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; }
 
-    /* 按钮 */
     .btn {
       appearance: none; -webkit-appearance: none;
       border: 1px solid rgba(255, 232, 202, 0.16);
-      background: rgba(28, 22, 18, 0.62);
+      background: rgba(28, 22, 18, 0.64);
       color: #f3e8da; border-radius: 999px;
       padding: 6px 13px; font-size: 12px; font-weight: 500;
       cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
@@ -58,23 +56,10 @@
     }
     .btn:hover { background: rgba(255, 222, 180, 0.16); color: #fff; }
     .btn:active { transform: scale(0.96); }
-    .btn.active {
-      background: rgba(242, 194, 134, 0.28);
-      border-color: rgba(245, 208, 158, 0.58);
-      color: #fffaf2;
-    }
-    .btn.warm {
-      background: linear-gradient(135deg, #e8b074, #d6856c);
-      border-color: rgba(255,240,218,0.45);
-      color: #21150f; font-weight: 700;
-    }
-    .btn.recording {
-      background: rgba(255, 96, 96, 0.34);
-      border-color: rgba(255, 130, 130, 0.72);
-      color: #ffecec;
-    }
+    .btn.active { background: rgba(242, 194, 134, 0.28); border-color: rgba(245, 208, 158, 0.58); color: #fffaf2; }
+    .btn.warm { background: linear-gradient(135deg, #e8b074, #d6856c); border-color: rgba(255,240,218,0.45); color: #21150f; font-weight: 700; }
+    .btn.recording { background: rgba(255, 96, 96, 0.34); border-color: rgba(255, 130, 130, 0.72); color: #ffecec; }
 
-    /* 底部空间切换栏 */
     .bottom-dock {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
       z-index: 20; width: calc(100% - 24px); max-width: 780px;
@@ -86,8 +71,6 @@
       display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center;
       pointer-events: auto;
     }
-
-    /* 正在播放迷你条 / 音乐台抽屉 */
     .drawer {
       width: 100%; border-radius: 20px; padding: 14px 16px;
       pointer-events: auto; display: none;
@@ -98,17 +81,10 @@
       from { opacity: 0; transform: translateY(10px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    .drawer-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
-    }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
     .drawer-title { font-size: 13.5px; font-weight: 600; color: #ffeed6; letter-spacing: 0.04em; }
 
-    /* 钢琴键盘 */
-    .keys-row {
-      display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px;
-    }
+    .keys-row { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
     .pkey {
       flex: 1 0 42px; height: 96px; border-radius: 0 0 10px 10px;
       background: linear-gradient(180deg, #fffcf6 0%, #ede0ce 85%, #dcc8ae 100%);
@@ -116,14 +92,9 @@
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
       padding-bottom: 9px; font-size: 11px; font-weight: 600; cursor: pointer;
       box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      transition: transform 0.06s ease, background 0.08s ease;
     }
-    .pkey.hit, .pkey:active {
-      transform: translateY(3px);
-      background: linear-gradient(180deg, #ffe5bf 0%, #e8a76d 100%);
-    }
+    .pkey.hit, .pkey:active { transform: translateY(3px); background: linear-gradient(180deg, #ffe5bf 0%, #e8a76d 100%); }
 
-    /* 吉他琴弦 */
     .strings-box { display: flex; flex-direction: column; gap: 7px; padding: 2px 0; }
     .gstring {
       height: 24px; border-radius: 999px;
@@ -132,7 +103,6 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 14px; cursor: pointer; position: relative; overflow: hidden;
       font-size: 12px; color: #f6e8d5;
-      transition: background 0.12s ease;
     }
     .gstring::before {
       content: ""; position: absolute; left: 0; right: 0; top: 50%;
@@ -142,7 +112,6 @@
     .gstring span { position: relative; z-index: 1; background: rgba(24,19,16,0.72); padding: 1px 7px; border-radius: 999px; }
     .gstring.hit, .gstring:active { background: rgba(232, 176, 116, 0.28); }
 
-    /* 拇指琴 Kalimba */
     .kalimba-row { display: flex; align-items: flex-start; justify-content: center; gap: 6px; overflow-x: auto; padding: 4px 0 8px; }
     .tine {
       flex: 0 0 38px; border-radius: 4px 4px 14px 14px;
@@ -150,55 +119,36 @@
       color: #2f241d; border: 1px solid rgba(0,0,0,0.22);
       display: flex; align-items: flex-end; justify-content: center;
       padding-bottom: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 5px 12px rgba(0,0,0,0.35);
-      transition: transform 0.06s ease;
     }
     .tine.hit, .tine:active { transform: translateY(4px); background: linear-gradient(180deg, #ffdfb3, #e6a86e); }
 
-    /* 音乐台（导入本地音乐 + 作品播放列表） */
-    .player-row {
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
+    .player-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .now-title { flex: 1 1 160px; font-size: 13px; font-weight: 600; color: #fff6ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .prog-wrap { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(255,232,202,0.68); margin-bottom: 10px; }
-    input[type="range"] {
-      -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px;
-      background: rgba(255, 228, 194, 0.24); outline: none; flex: 1;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%;
-      background: #f5d2a4; box-shadow: 0 0 8px rgba(245,210,164,0.8); cursor: pointer;
-    }
-    .track-list {
-      max-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
-    }
-    .track-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,232,202,0.08); font-size: 12px; cursor: pointer;
-    }
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px; background: rgba(255,228,194,0.24); outline: none; flex: 1; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #f5d2a4; box-shadow: 0 0 8px rgba(245,210,164,0.8); cursor: pointer; }
+    .track-list { max-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .track-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,232,202,0.08); font-size: 12px; cursor: pointer; }
     .track-item.active { background: rgba(232,176,116,0.2); border-color: rgba(245,204,150,0.48); }
     .track-tag { font-size: 10px; color: rgba(255,232,202,0.58); }
 
-    /* 房间里悬停/轻提示 */
     .hint {
       position: fixed; left: 50%; top: 58px; transform: translateX(-50%);
-      font-size: 12px; color: rgba(255, 240, 220, 0.72);
+      font-size: 12px; color: rgba(255, 240, 220, 0.78);
       padding: 5px 14px; border-radius: 999px;
-      background: rgba(20, 15, 12, 0.5); backdrop-filter: blur(10px);
-      pointer-events: none; z-index: 15; transition: opacity 0.6s ease;
-      text-align: center; white-space: nowrap;
+      background: rgba(20, 15, 12, 0.52); backdrop-filter: blur(10px);
+      pointer-events: none; z-index: 15; transition: opacity 0.6s ease; white-space: nowrap;
     }
     .toast {
       position: fixed; top: 96px; left: 50%; transform: translateX(-50%) translateY(-8px);
-      background: rgba(26, 20, 16, 0.92); border: 1px solid rgba(245,204,150,0.4);
-      color: #fff5e8; padding: 7px 16px; border-radius: 999px; font-size: 12px;
+      background: rgba(26, 20, 16, 0.94); border: 1px solid rgba(245,204,150,0.45);
+      color: #fff5e8; padding: 8px 16px; border-radius: 999px; font-size: 12.5px;
       opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 40;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .sofa-hud-hidden .nav-pills, .sofa-hud-hidden .title-card { opacity: 0.2; }
+    .sofa-hud-hidden .nav-pills, .sofa-hud-hidden .title-card { opacity: 0.24; }
     .sofa-hud-hidden .nav-pills:hover, .sofa-hud-hidden .title-card:hover { opacity: 1; }
   </style>
 </head>
@@ -217,13 +167,11 @@
     </div>
   </div>
 
-  <div class="hint" id="hint">点房间里的钢琴、吉他、拇指琴、音乐台，或坐上沙发听歌</div>
+  <div class="hint" id="hint">点房间里的乐器、沙发，或者点屋里的伙伴打个招呼</div>
   <div class="toast" id="toast"></div>
-
   <input type="file" id="audioFileInput" accept="audio/*" style="display:none" />
 
   <div class="bottom-dock">
-    <!-- 乐器 / 音乐台抽屉 -->
     <div class="drawer glass" id="drawer-console">
       <div class="drawer-head">
         <span class="drawer-title">💿 音乐台 · 导入歌曲 & 我的作品</span>
@@ -257,7 +205,7 @@
 
     <div class="drawer glass" id="drawer-guitar">
       <div class="drawer-head">
-        <span class="drawer-title">🎸 原声木吉他（拨动琴弦 · 或一键轻扫）</span>
+        <span class="drawer-title">🎸 原声木吉他（物理拨弦 · 一键轻扫）</span>
         <div style="display:flex;gap:6px;">
           <button id="strumBtn" class="btn warm">轻扫一和弦</button>
           <button class="btn close-drawer">收起</button>
@@ -274,7 +222,6 @@
       <div class="kalimba-row" id="kalimbaRow"></div>
     </div>
 
-    <!-- 主导航胶囊 -->
     <div class="nav-pills glass">
       <button class="btn nav-btn active" data-view="room">🏠 全景</button>
       <button class="btn nav-btn" data-view="sofa">🛋 坐上沙发</button>
@@ -287,14 +234,204 @@
 
   <script>
     (() => {
-      // ---- 提示 ----
       function toast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg; el.classList.add('show');
         clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
-      // ---- 温暖真实的 Web Audio 引擎（含自然房间混响 + Karplus-Strong 真木吉他） ----
+      // ---- 程序化 PBR 贴图生成器（零外部图片依赖，细腻木纹/布艺/地毯/黑胶/壁画/窗景） ----
+      function makeTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        drawFn(c.getContext('2d'), w, h);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      // 橡木拼接地板贴图 + 凹凸贴图
+      const oakFloorTex = makeTex(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#8b6243'; ctx.fillRect(0, 0, w, h);
+        const rows = 8, rh = h / rows;
+        for (let r = 0; r < rows; r++) {
+          const offset = (r % 2) * 128;
+          for (let x = -128; x < w + 128; x += 256) {
+            const shade = (Math.random() - 0.5) * 22;
+            ctx.fillStyle = `rgb(${138 + shade},${98 + shade * 0.7},${66 + shade * 0.5})`;
+            ctx.fillRect(x + offset, r * rh, 254, rh - 2);
+            // 细木纹
+            ctx.strokeStyle = 'rgba(60,36,20,0.16)'; ctx.lineWidth = 1;
+            for (let g = 0; g < 10; g++) {
+              ctx.beginPath();
+              const gy = r * rh + Math.random() * rh;
+              ctx.moveTo(x + offset, gy);
+              ctx.bezierCurveTo(x + offset + 85, gy + (Math.random()-0.5)*5, x + offset + 170, gy + (Math.random()-0.5)*5, x + offset + 254, gy);
+              ctx.stroke();
+            }
+          }
+          ctx.fillStyle = 'rgba(35,20,10,0.45)'; ctx.fillRect(0, r * rh + rh - 2, w, 2);
+        }
+      }, 3, 3);
+
+      const oakBumpTex = makeTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#888'; ctx.fillRect(0, 0, w, h);
+        for (let r = 0; r < 8; r++) {
+          ctx.fillStyle = '#333'; ctx.fillRect(0, r * 32 + 30, w, 2);
+        }
+        for (let i = 0; i < 600; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+          ctx.fillRect(Math.random()*w, Math.random()*h, 24, 1);
+        }
+      }, 3, 3);
+
+      // 胡桃木纹理
+      const walnutTex = makeTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#4e3324'; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 160; i++) {
+          const y = Math.random() * h;
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(30,16,10,0.28)' : 'rgba(120,82,58,0.2)';
+          ctx.lineWidth = 1 + Math.random() * 2;
+          ctx.beginPath(); ctx.moveTo(0, y);
+          ctx.bezierCurveTo(w*0.33, y + (Math.random()-0.5)*14, w*0.66, y + (Math.random()-0.5)*14, w, y);
+          ctx.stroke();
+        }
+      });
+
+      // 奶油色肌理墙面
+      const plasterTex = makeTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#d9ccb9'; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 1800; i++) {
+          const v = Math.random() > 0.5 ? 255 : 160;
+          ctx.fillStyle = `rgba(${v},${v-12},${v-26},0.055)`;
+          ctx.fillRect(Math.random()*w, Math.random()*h, 4 + Math.random()*8, 4 + Math.random()*8);
+        }
+      }, 2, 1);
+
+      // 沙发编织亚麻布料贴图
+      const fabricTex = makeTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#536453'; ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 4) {
+          ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)';
+          ctx.fillRect(0, y, w, 2);
+        }
+        for (let x = 0; x < w; x += 4) {
+          ctx.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)';
+          ctx.fillRect(x, 0, 2, h);
+        }
+      }, 3, 2);
+
+      // 编织波西米亚地毯贴图
+      const rugTex = makeTex(512, 384, (ctx, w, h) => {
+        ctx.fillStyle = '#c8b6a2'; ctx.fillRect(0, 0, w, h);
+        // 织线纹理
+        for (let y = 0; y < h; y += 3) {
+          ctx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(90,65,45,0.06)';
+          ctx.fillRect(0, y, w, 1.5);
+        }
+        // 外边框与几何图案
+        ctx.strokeStyle = '#7e6250'; ctx.lineWidth = 10; ctx.strokeRect(20, 20, w - 40, h - 40);
+        ctx.strokeStyle = '#b47458'; ctx.lineWidth = 5; ctx.strokeRect(38, 38, w - 76, h - 76);
+        ctx.strokeStyle = '#5d6b5b'; ctx.lineWidth = 4;
+        for (let i = 0; i < 3; i++) {
+          const cx = w * (0.25 + i * 0.25), cy = h * 0.5;
+          ctx.beginPath(); ctx.moveTo(cx, cy - 52); ctx.lineTo(cx + 46, cy); ctx.lineTo(cx, cy + 52); ctx.lineTo(cx - 46, cy); ctx.closePath(); ctx.stroke();
+        }
+      });
+
+      // 黑胶微沟槽贴图
+      const vinylTex = makeTex(512, 512, (ctx, w, h) => {
+        const cx = w / 2, cy = h / 2;
+        ctx.fillStyle = '#0d0d12'; ctx.fillRect(0, 0, w, h);
+        for (let r = 90; r < 252; r += 3) {
+          ctx.strokeStyle = r % 9 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.025)';
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        // 高光扇面
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, 'rgba(255,255,255,0.16)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0.12)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 250, 0, Math.PI * 2); ctx.fill();
+        // 中间橘色唱片标
+        ctx.fillStyle = '#de8862'; ctx.beginPath(); ctx.arc(cx, cy, 86, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff5e6'; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2d1c16'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('LO-FI ROOM', cx, cy - 36);
+      });
+
+      // 钢琴乐谱贴图
+      const sheetTex = makeTex(256, 180, (ctx, w, h) => {
+        ctx.fillStyle = '#f8f0df'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(40,30,25,0.42)'; ctx.lineWidth = 1.2;
+        for (let b = 0; b < 4; b++) {
+          const sy = 26 + b * 36;
+          for (let l = 0; l < 5; l++) { ctx.beginPath(); ctx.moveTo(18, sy + l*4.5); ctx.lineTo(w - 18, sy + l*4.5); ctx.stroke(); }
+          for (let n = 0; n < 8; n++) {
+            ctx.fillStyle = '#2a201b';
+            ctx.beginPath(); ctx.ellipse(30 + n * 27, sy + Math.random()*18, 3.6, 2.6, -0.3, 0, Math.PI*2); ctx.fill();
+          }
+        }
+      });
+
+      // 艺术挂画贴图
+      function makeArtTex(c1, c2, c3, sunY) {
+        return makeTex(256, 256, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, c1); g.addColorStop(0.6, c2); g.addColorStop(1, c3);
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = 'rgba(255,244,216,0.88)';
+          ctx.beginPath(); ctx.arc(w * 0.5, h * sunY, 44, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(28,22,30,0.42)';
+          ctx.beginPath(); ctx.moveTo(0, h*0.72); ctx.quadraticCurveTo(w*0.35, h*0.58, w*0.7, h*0.7); ctx.lineTo(w, h*0.64); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        });
+      }
+
+      // 窗外风景渐变贴图（落日 / 夜雨城市 / 午后）
+      const skyTextures = [
+        makeTex(512, 320, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#362248'); g.addColorStop(0.52, '#a85763'); g.addColorStop(1, '#f2b179');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = 'rgba(255,235,190,0.72)'; ctx.beginPath(); ctx.arc(w*0.62, h*0.58, 38, 0, Math.PI*2); ctx.fill();
+          // 远山与云层
+          ctx.fillStyle = 'rgba(255,214,178,0.22)'; ctx.beginPath(); ctx.ellipse(w*0.28, h*0.3, 95, 16, 0, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = 'rgba(42,26,44,0.65)'; ctx.beginPath(); ctx.moveTo(0, h*0.82); ctx.quadraticCurveTo(w*0.3, h*0.68, w*0.65, h*0.8); ctx.quadraticCurveTo(w*0.85, h*0.72, w, h*0.8); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        }),
+        makeTex(512, 320, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#0b142a'); g.addColorStop(0.65, '#192a48'); g.addColorStop(1, '#263854');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 65; i++) {
+            ctx.fillStyle = `rgba(255,246,225,${0.25+Math.random()*0.6})`;
+            ctx.beginPath(); ctx.arc(Math.random()*w, Math.random()*h*0.6, Math.random()*1.6, 0, Math.PI*2); ctx.fill();
+          }
+          ctx.fillStyle = '#fff3d4'; ctx.beginPath(); ctx.arc(w*0.72, h*0.24, 22, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#0e1932'; ctx.beginPath(); ctx.arc(w*0.72+8, h*0.24-5, 20, 0, Math.PI*2); ctx.fill();
+          // 城市灯光剪影
+          for (let bx = 0; bx < w; bx += 36) {
+            const bh = 45 + Math.random() * 88;
+            ctx.fillStyle = '#0b101d'; ctx.fillRect(bx, h - bh, 32, bh);
+            for (let wy = h - bh + 8; wy < h - 8; wy += 12) {
+              if (Math.random() < 0.55) {
+                ctx.fillStyle = Math.random() < 0.3 ? '#8ce8c2' : '#ffd28c';
+                ctx.fillRect(bx + 6, wy, 6, 5); ctx.fillRect(bx + 18, wy, 6, 5);
+              }
+            }
+          }
+        }),
+        makeTex(512, 320, (ctx, w, h) => {
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#5a9ed4'); g.addColorStop(0.65, '#9ed0ee'); g.addColorStop(1, '#fff0d6');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = 'rgba(255,255,255,0.68)';
+          [[0.25,0.28,70],[0.68,0.34,85],[0.48,0.2,55]].forEach(([cx,cy,r]) => {
+            ctx.beginPath(); ctx.ellipse(w*cx, h*cy, r, r*0.26, 0, 0, Math.PI*2); ctx.fill();
+          });
+          ctx.fillStyle = '#6c9c78'; ctx.beginPath(); ctx.moveTo(0, h*0.84); ctx.quadraticCurveTo(w*0.5, h*0.72, w, h*0.85); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        })
+      ];
+
+      // ---- Web Audio 引擎 ----
       let audioCtx = null, masterGain = null, reverbNode = null, analyser = null, freqData = null;
       let rainGain = null, rainOn = false;
       let musicAudioEl = null, musicSrcNode = null, musicGainNode = null;
@@ -304,531 +441,421 @@
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           audioCtx = new AC();
-
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.9;
-
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 128;
-          analyser.smoothingTimeConstant = 0.82;
+          masterGain = audioCtx.createGain(); masterGain.gain.value = 0.9;
+          analyser = audioCtx.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.82;
           freqData = new Uint8Array(analyser.frequencyBinCount);
 
-          // 柔和房间脉冲混响（算法生成，无外部文件）
           const len = audioCtx.sampleRate * 2.2;
           const ir = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
           for (let c = 0; c < 2; c++) {
             const d = ir.getChannelData(c);
-            for (let i = 0; i < len; i++) {
-              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8) * 0.45;
-            }
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8) * 0.45;
           }
-          reverbNode = audioCtx.createConvolver();
-          reverbNode.buffer = ir;
-          const revGain = audioCtx.createGain();
-          revGain.gain.value = 0.34;
-          const revLP = audioCtx.createBiquadFilter();
-          revLP.type = 'lowpass'; revLP.frequency.value = 2600;
-
-          masterGain.connect(analyser);
-          masterGain.connect(reverbNode);
-          reverbNode.connect(revLP);
-          revLP.connect(revGain);
-          revGain.connect(analyser);
+          reverbNode = audioCtx.createConvolver(); reverbNode.buffer = ir;
+          const revGain = audioCtx.createGain(); revGain.gain.value = 0.34;
+          const revLP = audioCtx.createBiquadFilter(); revLP.type = 'lowpass'; revLP.frequency.value = 2600;
+          masterGain.connect(analyser); masterGain.connect(reverbNode);
+          reverbNode.connect(revLP); revLP.connect(revGain); revGain.connect(analyser);
           analyser.connect(audioCtx.destination);
 
-          // 柔和窗外雨声
           const rBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 3, audioCtx.sampleRate);
-          const rd = rBuf.getChannelData(0);
-          let b0 = 0, b1 = 0, b2 = 0;
+          const rd = rBuf.getChannelData(0); let b0=0,b1=0,b2=0;
           for (let i = 0; i < rd.length; i++) {
-            const w = Math.random() * 2 - 1;
-            b0 = 0.997 * b0 + w * 0.04;
-            b1 = 0.985 * b1 + w * 0.045;
-            b2 = 0.95 * b2 + w * 0.06;
-            rd[i] = (b0 + b1 + b2) * 0.35;
+            const w = Math.random()*2-1; b0=0.997*b0+w*0.04; b1=0.985*b1+w*0.045; b2=0.95*b2+w*0.06; rd[i]=(b0+b1+b2)*0.35;
           }
           const rSrc = audioCtx.createBufferSource(); rSrc.buffer = rBuf; rSrc.loop = true;
           const rLP = audioCtx.createBiquadFilter(); rLP.type = 'lowpass'; rLP.frequency.value = 1050;
           rainGain = audioCtx.createGain(); rainGain.gain.value = 0;
-          rSrc.connect(rLP); rLP.connect(rainGain); rainGain.connect(audioCtx.destination);
-          rSrc.start();
+          rSrc.connect(rLP); rLP.connect(rainGain); rainGain.connect(audioCtx.destination); rSrc.start();
 
-          // 音乐台导入音频节点
-          musicAudioEl = new Audio();
-          musicAudioEl.crossOrigin = 'anonymous';
-          musicGainNode = audioCtx.createGain();
-          musicGainNode.gain.value = 0.82;
+          musicAudioEl = new Audio(); musicAudioEl.crossOrigin = 'anonymous';
+          musicGainNode = audioCtx.createGain(); musicGainNode.gain.value = 0.82;
           musicSrcNode = audioCtx.createMediaElementSource(musicAudioEl);
-          musicSrcNode.connect(musicGainNode);
-          musicGainNode.connect(analyser);
+          musicSrcNode.connect(musicGainNode); musicGainNode.connect(analyser);
           wireAudioEvents();
         }
         if (audioCtx.state === 'suspended') audioCtx.resume();
       }
-
       const midiToFreq = m => 440 * Math.pow(2, (m - 69) / 12);
 
-      // 温暖毡锤木钢琴 (Felt Piano)
       function playFeltPiano(midi, recordIt = true) {
         ensureAudio();
-        const now = audioCtx.currentTime;
-        const f = midiToFreq(midi);
-        const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(1600, now); lp.frequency.exponentialRampToValueAtTime(420, now + 1.8);
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.28, now + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
-
+        const now = audioCtx.currentTime, f = midiToFreq(midi);
+        const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1600, now); lp.frequency.exponentialRampToValueAtTime(420, now + 1.8);
+        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.28, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
         const o1 = audioCtx.createOscillator(); o1.type = 'sine'; o1.frequency.setValueAtTime(f, now);
         const o2 = audioCtx.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, now);
         const og = audioCtx.createGain(); og.gain.value = 0.08;
         o1.connect(lp); o2.connect(og); og.connect(lp); lp.connect(g); g.connect(masterGain);
         o1.start(now); o2.start(now); o1.stop(now + 2.5); o2.stop(now + 2.5);
-
-        energyMid = Math.min(1, energyMid + 0.65);
-        const ki = midi % 8; keyHit3D[ki] = 1.0;
+        energyMid = Math.min(1, energyMid + 0.65); keyHit3D[midi % 8] = 1.0; charActionPulse = 1.0;
         if (recordIt) recordEvent('piano', midi);
       }
-
-      // 真木吉他拨弦 (Karplus-Strong 物理建模合成!)
       function playAcousticGuitar(midi, recordIt = true) {
         ensureAudio();
-        const f = midiToFreq(midi);
-        const sr = audioCtx.sampleRate;
-        const dur = 2.1;
-        const buf = audioCtx.createBuffer(1, Math.floor(sr * dur), sr);
-        const out = buf.getChannelData(0);
-        const period = Math.max(2, Math.round(sr / f));
-        const ring = new Float32Array(period);
+        const f = midiToFreq(midi), sr = audioCtx.sampleRate, buf = audioCtx.createBuffer(1, Math.floor(sr * 2.1), sr);
+        const out = buf.getChannelData(0), period = Math.max(2, Math.round(sr / f)), ring = new Float32Array(period);
         for (let i = 0; i < period; i++) ring[i] = Math.random() * 2 - 1;
         let idx = 0;
-        for (let i = 0; i < out.length; i++) {
-          const next = (idx + 1) % period;
-          const val = (ring[idx] + ring[next]) * 0.498;
-          ring[idx] = val;
-          out[i] = val * 0.72;
-          idx = next;
-        }
+        for (let i = 0; i < out.length; i++) { const next = (idx + 1) % period; const val = (ring[idx] + ring[next]) * 0.498; ring[idx] = val; out[i] = val * 0.72; idx = next; }
         const src = audioCtx.createBufferSource(); src.buffer = buf;
         const body = audioCtx.createBiquadFilter(); body.type = 'lowpass'; body.frequency.value = 2800;
         const g = audioCtx.createGain(); g.gain.value = 0.55;
-        src.connect(body); body.connect(g); g.connect(masterGain);
-        src.start();
-
-        energyMid = Math.min(1, energyMid + 0.55);
-        energyLow = Math.min(1, energyLow + 0.25);
+        src.connect(body); body.connect(g); g.connect(masterGain); src.start();
+        energyMid = Math.min(1, energyMid + 0.55); charActionPulse = 1.0;
         if (recordIt) recordEvent('guitar', midi);
       }
-
-      // 治愈拇指琴 (Kalimba)
       function playKalimba(midi, recordIt = true) {
         ensureAudio();
-        const now = audioCtx.currentTime;
-        const f = midiToFreq(midi);
+        const now = audioCtx.currentTime, f = midiToFreq(midi);
         const o1 = audioCtx.createOscillator(); o1.type = 'sine'; o1.frequency.setValueAtTime(f, now);
         const o2 = audioCtx.createOscillator(); o2.type = 'sine'; o2.frequency.setValueAtTime(f * 3, now);
-        const g1 = audioCtx.createGain();
-        g1.gain.setValueAtTime(0.0001, now);
-        g1.gain.linearRampToValueAtTime(0.24, now + 0.008);
-        g1.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
-        const g2 = audioCtx.createGain();
-        g2.gain.setValueAtTime(0.0001, now);
-        g2.gain.linearRampToValueAtTime(0.05, now + 0.005);
-        g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-        o1.connect(g1); g1.connect(masterGain);
-        o2.connect(g2); g2.connect(masterGain);
+        const g1 = audioCtx.createGain(); g1.gain.setValueAtTime(0.0001, now); g1.gain.linearRampToValueAtTime(0.24, now + 0.008); g1.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+        const g2 = audioCtx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.linearRampToValueAtTime(0.05, now + 0.005); g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        o1.connect(g1); g1.connect(masterGain); o2.connect(g2); g2.connect(masterGain);
         o1.start(now); o2.start(now); o1.stop(now + 2.0); o2.stop(now + 0.3);
-
-        energyHigh = Math.min(1, energyHigh + 0.75);
+        energyHigh = Math.min(1, energyHigh + 0.75); charActionPulse = 1.0;
         if (recordIt) recordEvent('kalimba', midi);
       }
 
-      // ---- 自由录制 & 音乐台播放列表（支持导入本地音频 + 自录作品） ----
+      // ---- 录制 & 播放列表 ----
       let isRecording = false, recStart = 0, recEvents = [];
-      let tracks = [
-        {
-          id: 'demo1', title: '午后窗边（内置示范）', type: 'recorded',
-          duration: 7.2,
-          events: [
-            { t: 0.0, inst: 'guitar', midi: 52 }, { t: 0.35, inst: 'guitar', midi: 59 }, { t: 0.7, inst: 'guitar', midi: 64 },
-            { t: 1.2, inst: 'piano', midi: 67 }, { t: 1.8, inst: 'kalimba', midi: 76 }, { t: 2.3, inst: 'piano', midi: 64 },
-            { t: 3.1, inst: 'guitar', midi: 50 }, { t: 3.45, inst: 'guitar', midi: 57 }, { t: 3.8, inst: 'guitar', midi: 62 },
-            { t: 4.3, inst: 'piano', midi: 69 }, { t: 4.9, inst: 'kalimba', midi: 74 }, { t: 5.5, inst: 'kalimba', midi: 79 },
-            { t: 6.1, inst: 'piano', midi: 60 }
-          ]
-        }
-      ];
-      let activeTrackIdx = -1;
-      let recPlayTimers = [];
-      let isRecPlaying = false;
+      let tracks = [{
+        id: 'demo1', title: '午后窗边（内置示范）', type: 'recorded', duration: 7.2,
+        events: [
+          { t: 0.0, inst: 'guitar', midi: 52 }, { t: 0.35, inst: 'guitar', midi: 59 }, { t: 0.7, inst: 'guitar', midi: 64 },
+          { t: 1.2, inst: 'piano', midi: 67 }, { t: 1.8, inst: 'kalimba', midi: 76 }, { t: 2.3, inst: 'piano', midi: 64 },
+          { t: 3.1, inst: 'guitar', midi: 50 }, { t: 3.45, inst: 'guitar', midi: 57 }, { t: 3.8, inst: 'guitar', midi: 62 },
+          { t: 4.3, inst: 'piano', midi: 69 }, { t: 4.9, inst: 'kalimba', midi: 74 }, { t: 5.5, inst: 'kalimba', midi: 79 },
+          { t: 6.1, inst: 'piano', midi: 60 }
+        ]
+      }];
+      let activeTrackIdx = -1, recPlayTimers = [], isRecPlaying = false;
 
-      function recordEvent(inst, midi) {
-        if (!isRecording) return;
-        recEvents.push({ t: (performance.now() - recStart) / 1000, inst, midi });
-      }
-
+      function recordEvent(inst, midi) { if (isRecording) recEvents.push({ t: (performance.now() - recStart) / 1000, inst, midi }); }
       function toggleRecord() {
-        ensureAudio();
-        const btn = document.getElementById('recBtn');
-        const dot = document.getElementById('statusDot');
+        ensureAudio(); const btn = document.getElementById('recBtn'), dot = document.getElementById('statusDot');
         if (!isRecording) {
           isRecording = true; recStart = performance.now(); recEvents = [];
           btn.textContent = '■ 停止录制'; btn.classList.add('recording'); dot.classList.add('rec');
-          toast('开始录制！去弹钢琴、吉他或拇指琴吧');
+          toast('开始录制！弹完再点停止，自动存到音乐台');
         } else {
-          isRecording = false;
-          btn.textContent = '● 录制'; btn.classList.remove('recording'); dot.classList.remove('rec');
+          isRecording = false; btn.textContent = '● 录制'; btn.classList.remove('recording'); dot.classList.remove('rec');
           if (recEvents.length > 0) {
             const dur = Math.max(2, (performance.now() - recStart) / 1000);
             const num = tracks.filter(t => t.type === 'recorded').length + 1;
             tracks.unshift({ id: 'rec_' + Date.now(), title: `我的灵感 #${num}`, type: 'recorded', duration: dur, events: [...recEvents] });
-            activeTrackIdx = 0;
-            renderTrackList();
-            setView('console');
-            toast(`已保存到音乐台：我的灵感 #${num}`);
-          } else {
-            toast('没有录到音符哦');
-          }
+            activeTrackIdx = 0; renderTrackList(); setView('console'); toast(`已保存：我的灵感 #${num}`);
+          } else toast('没有录到音符哦');
         }
       }
-
       function stopAllPlayback() {
-        recPlayTimers.forEach(clearTimeout); recPlayTimers = [];
-        isRecPlaying = false;
+        recPlayTimers.forEach(clearTimeout); recPlayTimers = []; isRecPlaying = false;
         if (musicAudioEl && !musicAudioEl.paused) musicAudioEl.pause();
         document.getElementById('playTrackBtn').textContent = '▶ 播放';
         document.getElementById('statusDot').classList.remove('live');
       }
-
       function playTrack(idx) {
-        ensureAudio();
-        if (idx < 0 || idx >= tracks.length) return;
-        stopAllPlayback();
-        activeTrackIdx = idx;
-        const tr = tracks[idx];
-        document.getElementById('nowTitle').textContent = tr.title;
-        renderTrackList();
-
+        ensureAudio(); if (idx < 0 || idx >= tracks.length) return;
+        stopAllPlayback(); activeTrackIdx = idx; const tr = tracks[idx];
+        document.getElementById('nowTitle').textContent = tr.title; renderTrackList();
         if (tr.type === 'audio') {
           musicAudioEl.src = tr.url;
-          musicAudioEl.play().then(() => {
-            document.getElementById('playTrackBtn').textContent = '❚❚ 暂停';
-            document.getElementById('statusDot').classList.add('live');
-          }).catch(() => toast('点击播放再试一次'));
+          musicAudioEl.play().then(() => { document.getElementById('playTrackBtn').textContent = '❚❚ 暂停'; document.getElementById('statusDot').classList.add('live'); }).catch(() => toast('再点一次播放'));
         } else {
-          isRecPlaying = true;
-          document.getElementById('playTrackBtn').textContent = '❚❚ 暂停';
-          document.getElementById('statusDot').classList.add('live');
+          isRecPlaying = true; document.getElementById('playTrackBtn').textContent = '❚❚ 暂停'; document.getElementById('statusDot').classList.add('live');
           const runLoop = () => {
             if (!isRecPlaying) return;
-            tr.events.forEach(ev => {
-              const id = setTimeout(() => {
-                if (!isRecPlaying) return;
-                if (ev.inst === 'piano') playFeltPiano(ev.midi, false);
-                else if (ev.inst === 'guitar') playAcousticGuitar(ev.midi, false);
-                else playKalimba(ev.midi, false);
-              }, ev.t * 1000);
-              recPlayTimers.push(id);
-            });
+            tr.events.forEach(ev => recPlayTimers.push(setTimeout(() => {
+              if (!isRecPlaying) return;
+              if (ev.inst === 'piano') playFeltPiano(ev.midi, false);
+              else if (ev.inst === 'guitar') playAcousticGuitar(ev.midi, false);
+              else playKalimba(ev.midi, false);
+            }, ev.t * 1000)));
             recPlayTimers.push(setTimeout(runLoop, (tr.duration + 0.6) * 1000));
           };
           runLoop();
         }
       }
-
-      function fmtTime(s) {
-        if (!isFinite(s) || s < 0) return '0:00';
-        const m = Math.floor(s / 60), sec = Math.floor(s % 60);
-        return `${m}:${sec.toString().padStart(2, '0')}`;
-      }
-
+      function fmtTime(s) { if (!isFinite(s) || s < 0) return '0:00'; return `${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,'0')}`; }
       function wireAudioEvents() {
         musicAudioEl.addEventListener('timeupdate', () => {
-          const pct = musicAudioEl.duration ? (musicAudioEl.currentTime / musicAudioEl.duration) * 100 : 0;
-          document.getElementById('seekBar').value = pct;
+          document.getElementById('seekBar').value = musicAudioEl.duration ? (musicAudioEl.currentTime / musicAudioEl.duration) * 100 : 0;
           document.getElementById('curTime').textContent = fmtTime(musicAudioEl.currentTime);
           document.getElementById('durTime').textContent = fmtTime(musicAudioEl.duration);
         });
-        musicAudioEl.addEventListener('ended', () => {
-          document.getElementById('playTrackBtn').textContent = '▶ 播放';
-          document.getElementById('statusDot').classList.remove('live');
-        });
+        musicAudioEl.addEventListener('ended', () => { document.getElementById('playTrackBtn').textContent = '▶ 播放'; document.getElementById('statusDot').classList.remove('live'); });
       }
-
       function renderTrackList() {
         const box = document.getElementById('trackList'); box.innerHTML = '';
         tracks.forEach((tr, i) => {
-          const row = document.createElement('div');
-          row.className = 'track-item' + (i === activeTrackIdx ? ' active' : '');
+          const row = document.createElement('div'); row.className = 'track-item' + (i === activeTrackIdx ? ' active' : '');
           row.innerHTML = `<span>${tr.type === 'audio' ? '🎵' : '🎹'} ${tr.title}</span><span class="track-tag">${tr.type === 'audio' ? '导入音频' : '自录作品'}</span>`;
-          row.addEventListener('click', () => playTrack(i));
-          box.appendChild(row);
+          row.addEventListener('click', () => playTrack(i)); box.appendChild(row);
         });
       }
 
-      // ---- 乐器弹奏面板生成 ----
-      const pianoNotes = [
-        { n: 'C4', m: 60 }, { n: 'D4', m: 62 }, { n: 'E4', m: 64 }, { n: 'F4', m: 65 },
-        { n: 'G4', m: 67 }, { n: 'A4', m: 69 }, { n: 'B4', m: 71 }, { n: 'C5', m: 72 },
-        { n: 'D5', m: 74 }, { n: 'E5', m: 76 }, { n: 'G5', m: 79 }
-      ];
-      const pRow = document.getElementById('pianoRow');
-      pianoNotes.forEach(pt => {
+      // ---- 乐器按钮 ----
+      [{n:'C4',m:60},{n:'D4',m:62},{n:'E4',m:64},{n:'F4',m:65},{n:'G4',m:67},{n:'A4',m:69},{n:'B4',m:71},{n:'C5',m:72},{n:'D5',m:74},{n:'E5',m:76},{n:'G5',m:79}].forEach(pt => {
         const k = document.createElement('div'); k.className = 'pkey'; k.textContent = pt.n;
         k.addEventListener('pointerdown', e => { e.preventDefault(); playFeltPiano(pt.m); k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 180); });
-        pRow.appendChild(k);
+        document.getElementById('pianoRow').appendChild(k);
       });
-
-      const guitarStrings = [
-        { label: '高音 E', m: 64, w: '1px' }, { label: 'B 弦', m: 59, w: '1.3px' },
-        { label: 'G 弦', m: 55, w: '1.6px' }, { label: 'D 弦', m: 50, w: '2px' },
-        { label: 'A 弦', m: 45, w: '2.4px' }, { label: '低音 E', m: 40, w: '2.8px' }
-      ];
-      const gBox = document.getElementById('guitarBox');
-      guitarStrings.forEach(st => {
+      [{label:'高音 E',m:64,w:'1px'},{label:'B 弦',m:59,w:'1.3px'},{label:'G 弦',m:55,w:'1.6px'},{label:'D 弦',m:50,w:'2px'},{label:'A 弦',m:45,w:'2.4px'},{label:'低音 E',m:40,w:'2.8px'}].forEach(st => {
         const s = document.createElement('div'); s.className = 'gstring'; s.style.setProperty('--sw', st.w);
         s.innerHTML = `<span>${st.label}</span><span>拨弦</span>`;
         s.addEventListener('pointerdown', e => { e.preventDefault(); playAcousticGuitar(st.m); s.classList.add('hit'); setTimeout(() => s.classList.remove('hit'), 200); });
-        gBox.appendChild(s);
+        document.getElementById('guitarBox').appendChild(s);
       });
-      document.getElementById('strumBtn').addEventListener('click', () => {
-        const chord = [48, 52, 55, 60, 64, 67];
-        chord.forEach((m, i) => setTimeout(() => playAcousticGuitar(m), i * 52));
-      });
-
-      const kalimbaNotes = [
-        { n: 'G5', m: 79, h: 68 }, { n: 'E5', m: 76, h: 76 }, { n: 'C5', m: 72, h: 86 },
-        { n: 'A4', m: 69, h: 96 }, { n: 'G4', m: 67, h: 104 }, { n: 'C4', m: 60, h: 98 },
-        { n: 'E4', m: 64, h: 90 }, { n: 'D5', m: 74, h: 80 }, { n: 'A5', m: 81, h: 70 }
-      ];
-      const kRow = document.getElementById('kalimbaRow');
-      kalimbaNotes.forEach(kn => {
+      document.getElementById('strumBtn').addEventListener('click', () => [48,52,55,60,64,67].forEach((m, i) => setTimeout(() => playAcousticGuitar(m), i * 52)));
+      [{n:'G5',m:79,h:68},{n:'E5',m:76,h:76},{n:'C5',m:72,h:86},{n:'A4',m:69,h:96},{n:'G4',m:67,h:104},{n:'C4',m:60,h:98},{n:'E4',m:64,h:90},{n:'D5',m:74,h:80},{n:'A5',m:81,h:70}].forEach(kn => {
         const t = document.createElement('div'); t.className = 'tine'; t.style.height = kn.h + 'px'; t.textContent = kn.n;
         t.addEventListener('pointerdown', e => { e.preventDefault(); playKalimba(kn.m); t.classList.add('hit'); setTimeout(() => t.classList.remove('hit'), 180); });
-        kRow.appendChild(t);
+        document.getElementById('kalimbaRow').appendChild(t);
       });
 
-      // ---- 3D 温馨真实音乐屋 (Three.js) ----
+      // ---- 3D 精致写实贴图音乐屋 ----
       const canvas = document.getElementById('gl');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.24;
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.22;
 
       const scene = new THREE.Scene();
       const MOODS = [
-        { label: '🌇 落日暖光', bg: 0x241920, sky: 0xd98a74, lamp: 0xffd092, hemiTop: 0xffcfb0, hemiBot: 0x3b2a22, accent: 0xffbe7d, rain: false },
-        { label: '🌙 夜雨台灯', bg: 0x10131e, sky: 0x13203d, lamp: 0xffc67d, hemiTop: 0x7b9be0, hemiBot: 0x241b16, accent: 0x8ce8c2, rain: true },
-        { label: '☀️ 午后晴空', bg: 0x2a241f, sky: 0x8ec5e8, lamp: 0xfff0d4, hemiTop: 0xfff2dc, hemiBot: 0x4d3a2c, accent: 0xffd28c, rain: false }
+        { label: '🌇 落日暖光', bg: 0x241920, lamp: 0xffd092, hemiTop: 0xffcfb0, hemiBot: 0x3b2a22, accent: 0xffbe7d, rain: false },
+        { label: '🌙 夜雨台灯', bg: 0x10131e, lamp: 0xffc67d, hemiTop: 0x7b9be0, hemiBot: 0x241b16, accent: 0x8ce8c2, rain: true },
+        { label: '☀️ 午后晴空', bg: 0x2a241f, lamp: 0xfff0d4, hemiTop: 0xfff2dc, hemiBot: 0x4d3a2c, accent: 0xffd28c, rain: false }
       ];
       let moodIdx = 0;
-
       scene.background = new THREE.Color(MOODS[0].bg);
-      scene.fog = new THREE.FogExp2(MOODS[0].bg, 0.042);
+      scene.fog = new THREE.FogExp2(MOODS[0].bg, 0.036);
 
       const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 80);
-
-      // 镜头预设（含「坐上沙发」第一人称放松视角！）
       const VIEWS = {
-        room:    { theta: 0.35, phi: 1.22, r: 7.4, tx: 0, ty: 1.25, tz: -0.6 },
-        sofa:    { theta: 0.0,  phi: 1.44, r: 4.35, tx: 0, ty: 1.18, tz: -1.65 },
-        console: { theta: 0.0,  phi: 1.26, r: 2.8, tx: 0, ty: 1.12, tz: -1.7 },
-        piano:   { theta: -0.45, phi: 1.18, r: 2.7, tx: -2.25, ty: 1.05, tz: -0.45 },
-        guitar:  { theta: 0.55, phi: 1.24, r: 2.55, tx: 2.35, ty: 1.05, tz: -0.5 },
+        room:    { theta: 0.34, phi: 1.22, r: 7.4, tx: 0, ty: 1.25, tz: -0.5 },
+        sofa:    { theta: 0.0,  phi: 1.44, r: 4.2, tx: 0, ty: 1.18, tz: -1.65 },
+        console: { theta: 0.0,  phi: 1.25, r: 2.8, tx: 0, ty: 1.12, tz: -1.7 },
+        piano:   { theta: -0.45, phi: 1.18, r: 2.75, tx: -2.25, ty: 1.05, tz: -0.45 },
+        guitar:  { theta: 0.52, phi: 1.22, r: 2.6, tx: 2.35, ty: 1.05, tz: -0.48 },
         kalimba: { theta: 0.08, phi: 0.92, r: 1.85, tx: 0, ty: 0.62, tz: 1.15 }
       };
       let camCur = { ...VIEWS.room }, camTgt = { ...VIEWS.room };
 
-      // 温暖灯光
-      const hemi = new THREE.HemisphereLight(MOODS[0].hemiTop, MOODS[0].hemiBot, 0.78);
-      scene.add(hemi);
-      const sunKey = new THREE.DirectionalLight(0xffe0b8, 1.35);
-      sunKey.position.set(1.5, 4.8, -5);
-      sunKey.castShadow = true;
-      scene.add(sunKey);
-      const floorLampLight = new THREE.PointLight(MOODS[0].lamp, 3.2, 11, 1.5);
-      floorLampLight.position.set(-2.9, 2.35, 1.2);
-      floorLampLight.castShadow = true;
-      scene.add(floorLampLight);
-      const stageLight = new THREE.PointLight(0xffcb8c, 2.2, 8, 1.5);
-      stageLight.position.set(0, 2.1, -1.35);
-      scene.add(stageLight);
+      const hemi = new THREE.HemisphereLight(MOODS[0].hemiTop, MOODS[0].hemiBot, 0.85); scene.add(hemi);
+      const sunKey = new THREE.DirectionalLight(0xffe0b8, 1.35); sunKey.position.set(1.5, 4.8, -5); sunKey.castShadow = true; scene.add(sunKey);
+      const floorLampLight = new THREE.PointLight(MOODS[0].lamp, 3.4, 12, 1.5); floorLampLight.position.set(-2.9, 2.35, 1.2); floorLampLight.castShadow = true; scene.add(floorLampLight);
+      const stageLight = new THREE.PointLight(0xffcb8c, 2.3, 9, 1.5); stageLight.position.set(0, 2.1, -1.35); scene.add(stageLight);
 
-      // 材质库（温暖木质、奶油墙面、柔软织物）
-      const oakMat = new THREE.MeshStandardMaterial({ color: 0x7c573c, roughness: 0.58, metalness: 0.04 });
-      const walnutMat = new THREE.MeshStandardMaterial({ color: 0x4b3123, roughness: 0.45, metalness: 0.08 });
-      const plasterMat = new THREE.MeshStandardMaterial({ color: 0xd9cbb8, roughness: 0.92, metalness: 0.0 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0x3a281d, roughness: 0.5 });
-      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x566454, roughness: 0.94, metalness: 0.0 }); // 温柔豆绿布艺沙发
+      // 贴图材质
+      const floorMat = new THREE.MeshStandardMaterial({ map: oakFloorTex, bumpMap: oakBumpTex, bumpScale: 0.015, roughness: 0.52, metalness: 0.04 });
+      const walnutMat = new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.42, metalness: 0.08 });
+      const plasterMat = new THREE.MeshStandardMaterial({ map: plasterTex, roughness: 0.94 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.52 });
+      const sofaMat = new THREE.MeshStandardMaterial({ map: fabricTex, roughness: 0.92 });
       const pillowMat = new THREE.MeshStandardMaterial({ color: 0xe8cfb0, roughness: 0.9 });
-      const pillow2Mat = new THREE.MeshStandardMaterial({ color: 0xc98b6b, roughness: 0.9 });
-      const rugMat = new THREE.MeshStandardMaterial({ color: 0xbda892, roughness: 0.98 });
-      const metalMat = new THREE.MeshStandardMaterial({ color: 0xd8cfc4, roughness: 0.25, metalness: 0.85 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e1a18, roughness: 0.5, metalness: 0.2 });
+      const pillow2Mat = new THREE.MeshStandardMaterial({ color: 0xc98262, roughness: 0.9 });
+      const rugMat = new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.98 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0xd8cfc4, roughness: 0.22, metalness: 0.86 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1d1918, roughness: 0.48, metalness: 0.22 });
+      const curtainMat = new THREE.MeshStandardMaterial({ color: 0xe9dfd0, roughness: 0.95, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
 
-      // 地板与地毯
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), oakMat);
-      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-      const rug = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.025, 3.2), rugMat);
-      rug.position.set(0, 0.012, 0.4); rug.receiveShadow = true; scene.add(rug);
+      // 地板 + 踢脚线 + 地毯
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+      const rug = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.024, 3.3), rugMat); rug.position.set(0, 0.012, 0.45); rug.receiveShadow = true; scene.add(rug);
 
-      // 墙壁（左/右/后窗框）
+      // 墙壁 + 踢脚线
       const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.4, 10), plasterMat); sideL.position.set(-4.2, 2.2, 0); sideL.receiveShadow = true; scene.add(sideL);
       const sideR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.4, 10), plasterMat); sideR.position.set(4.2, 2.2, 0); sideR.receiveShadow = true; scene.add(sideR);
       const bLeft = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.4, 0.2), plasterMat); bLeft.position.set(-2.9, 2.2, -2.5); scene.add(bLeft);
       const bRight = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.4, 0.2), plasterMat); bRight.position.set(2.9, 2.2, -2.5); scene.add(bRight);
       const bTop = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 0.2), plasterMat); bTop.position.set(0, 3.95, -2.5); scene.add(bTop);
       const bBot = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.45, 0.2), plasterMat); bBot.position.set(0, 0.725, -2.5); scene.add(bBot);
+      const baseBoard = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.14, 0.08), trimMat); baseBoard.position.set(0, 0.07, -2.38); scene.add(baseBoard);
 
-      // 窗外天空与雨丝
-      const skyMat = new THREE.MeshBasicMaterial({ color: MOODS[0].sky });
-      const sky = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), skyMat);
-      sky.position.set(0, 2.5, -5.5); scene.add(sky);
-      const rainCount = 90;
-      const rainPos = new Float32Array(rainCount * 3);
-      for (let i = 0; i < rainCount; i++) {
-        rainPos[i*3] = (Math.random()-0.5)*4; rainPos[i*3+1] = 1.2 + Math.random()*3; rainPos[i*3+2] = -3.0 - Math.random();
-      }
+      // 窗帘褶皱（左右两幅柔垂亚麻窗帘）
+      [-1.72, 1.72].forEach(side => {
+        for (let i = 0; i < 4; i++) {
+          const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 2.75, 12), curtainMat);
+          fold.position.set(side + (i - 1.5) * 0.11 * (side < 0 ? 1 : -1), 2.38, -2.32);
+          fold.scale.z = 0.55; scene.add(fold);
+        }
+      });
+
+      // 窗外贴图风景 + 雨丝
+      const skyMat = new THREE.MeshBasicMaterial({ map: skyTextures[0] });
+      const sky = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.6), skyMat); sky.position.set(0, 2.45, -3.5); scene.add(sky);
+      const rainCount = 90; const rainPos = new Float32Array(rainCount * 3);
+      for (let i = 0; i < rainCount; i++) { rainPos[i*3]=(Math.random()-0.5)*3.6; rainPos[i*3+1]=1.2+Math.random()*2.8; rainPos[i*3+2]=-2.8-Math.random()*0.4; }
       const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-      const rainPts = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xd8ecff, size: 0.04, transparent: true, opacity: 0.6 }));
+      const rainPts = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xdceeff, size: 0.038, transparent: true, opacity: 0.65 }));
       rainPts.visible = false; scene.add(rainPts);
+      const winMull = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.1, 0.14), trimMat); winMull.position.set(0, 2.48, -2.45); scene.add(winMull);
 
-      // 窗框木格
-      const winMull = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.1, 0.14), trimMat);
-      winMull.position.set(0, 2.48, -2.45); scene.add(winMull);
-
-      // 可点击对象清单
+      // 可点击对象
       const clickables = [];
       const tagClickable = (obj, viewName) => { obj.traverse(c => { if (c.isMesh) c.userData.view = viewName; }); clickables.push(obj); };
 
-      // 1. 舒适的布艺沙发（面向音乐台与窗户）
+      // 1. 精致织物沙发（带圆润坐垫、靠枕与木腿）
       const sofa = new THREE.Group();
-      const sSeat = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.36, 0.96), sofaMat); sSeat.position.set(0, 0.36, 0); sSeat.castShadow = true; sSeat.receiveShadow = true; sofa.add(sSeat);
-      const sBack = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.68, 0.24), sofaMat); sBack.position.set(0, 0.72, 0.42); sBack.castShadow = true; sofa.add(sBack);
-      const sArmL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.56, 0.96), sofaMat); sArmL.position.set(-1.32, 0.48, 0); sofa.add(sArmL);
-      const sArmR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.56, 0.96), sofaMat); sArmR.position.set(1.32, 0.48, 0); sofa.add(sArmR);
-      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.16), pillowMat); p1.position.set(-0.92, 0.68, 0.2); p1.rotation.set(-0.2, 0.25, 0.15); sofa.add(p1);
-      const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.16), pillow2Mat); p2.position.set(0.92, 0.68, 0.2); p2.rotation.set(-0.2, -0.25, -0.15); sofa.add(p2);
-      sofa.position.set(0, 0, 2.35);
-      scene.add(sofa); tagClickable(sofa, 'sofa');
+      const sBase = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.18, 0.98), sofaMat); sBase.position.y = 0.24; sBase.castShadow = true; sofa.add(sBase);
+      [-0.82, 0, 0.82].forEach(cx => {
+        const csh = new THREE.Mesh(new THREE.BoxGeometry(0.79, 0.18, 0.86), sofaMat); csh.position.set(cx, 0.42, -0.02); csh.castShadow = true; sofa.add(csh);
+      });
+      const sBack = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.68, 0.24), sofaMat); sBack.position.set(0, 0.72, 0.4); sBack.castShadow = true; sofa.add(sBack);
+      const sArmL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.56, 0.98), sofaMat); sArmL.position.set(-1.34, 0.48, 0); sofa.add(sArmL);
+      const sArmR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.56, 0.98), sofaMat); sArmR.position.set(1.34, 0.48, 0); sofa.add(sArmR);
+      [[-1.22,0.08,0.38],[1.22,0.08,0.38],[-1.22,0.08,-0.38],[1.22,0.08,-0.38]].forEach(p => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.16, 10), walnutMat); leg.position.set(...p); sofa.add(leg);
+      });
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.16), pillowMat); p1.position.set(-0.92, 0.68, 0.2); p1.rotation.set(-0.2, 0.25, 0.15); sofa.add(p1);
+      const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.16), pillow2Mat); p2.position.set(0.92, 0.68, 0.2); p2.rotation.set(-0.2, -0.25, -0.15); sofa.add(p2);
+      sofa.position.set(0, 0, 2.35); scene.add(sofa); tagClickable(sofa, 'sofa');
 
-      // 茶几 + 桌面拇指琴 Kalimba
-      const table = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.08, 0.72), walnutMat);
-      table.position.set(0, 0.46, 1.15); table.castShadow = true; table.receiveShadow = true; scene.add(table);
-      [[-0.6,0.23,0.9],[0.6,0.23,0.9],[-0.6,0.23,1.4],[0.6,0.23,1.4]].forEach(p => {
-        const l = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.46, 8), trimMat); l.position.set(...p); scene.add(l);
+      // 茶几 + 拇指琴
+      const table = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.075, 0.74), walnutMat); table.position.set(0, 0.46, 1.15); table.castShadow = true; table.receiveShadow = true; scene.add(table);
+      [[-0.62,0.23,0.9],[0.62,0.23,0.9],[-0.62,0.23,1.4],[0.62,0.23,1.4]].forEach(p => {
+        const l = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.018, 0.46, 10), trimMat); l.position.set(...p); scene.add(l);
       });
       const kalimba = new THREE.Group();
-      const kBody = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.4), walnutMat); kalimba.add(kBody);
+      kalimba.add(new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.4), walnutMat));
       for (let i = 0; i < 7; i++) {
-        const tine = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.015, 0.24 - Math.abs(i - 3) * 0.02), metalMat);
-        tine.position.set(-0.105 + i * 0.035, 0.04, 0.02); kalimba.add(tine);
+        const tine = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.015, 0.24 - Math.abs(i-3)*0.02), metalMat);
+        tine.position.set(-0.105 + i*0.035, 0.04, 0.02); kalimba.add(tine);
       }
       kalimba.position.set(0, 0.53, 1.15); scene.add(kalimba); tagClickable(kalimba, 'kalimba');
 
-      // 2. 音乐台（胡桃木柜 + 黑胶唱机 + 左右落地音箱 + 温暖可视化柱）
+      // 2. 音乐台（胡桃木柜 + 带沟槽贴图的黑胶机 + 音箱）
       const consoleGrp = new THREE.Group();
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.72, 0.68), walnutMat); cab.position.set(0, 0.36, 0); cab.castShadow = true; cab.receiveShadow = true; consoleGrp.add(cab);
-      const ttBase = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.56), darkMat); ttBase.position.set(0, 0.75, 0); consoleGrp.add(ttBase);
-      const vinyl = new THREE.Group();
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.015, 36), new THREE.MeshStandardMaterial({ color: 0x101015, roughness: 0.2, metalness: 0.6 }));
-      const lbl = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.018, 24), new THREE.MeshStandardMaterial({ color: 0xe69c75 }));
-      const mk = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.02, 0.014), new THREE.MeshBasicMaterial({ color: 0xffffff })); mk.position.x = 0.04;
-      vinyl.add(disc, lbl, mk); vinyl.position.set(-0.06, 0.795, 0); consoleGrp.add(vinyl);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.72, 0.68), walnutMat); cab.position.set(0, 0.36, 0); cab.castShadow = true; cab.receiveShadow = true; consoleGrp.add(cab);
+      const ttBase = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.06, 0.56), darkMat); ttBase.position.set(0, 0.75, 0); consoleGrp.add(ttBase);
+      const vinyl = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.015, 42), new THREE.MeshStandardMaterial({ map: vinylTex, roughness: 0.22, metalness: 0.5 }));
+      vinyl.position.set(-0.06, 0.795, 0); consoleGrp.add(vinyl);
       const armPivot = new THREE.Group(); armPivot.position.set(0.28, 0.81, -0.18);
-      const armRod = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.38, 8), metalMat);
-      armRod.rotation.x = Math.PI / 2; armRod.position.z = 0.18; armPivot.add(armRod); consoleGrp.add(armPivot);
-      consoleGrp.position.set(0, 0, -1.8);
-      scene.add(consoleGrp); tagClickable(consoleGrp, 'console');
+      const armRod = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.38, 8), metalMat); armRod.rotation.x = Math.PI/2; armRod.position.z = 0.18; armPivot.add(armRod); consoleGrp.add(armPivot);
+      consoleGrp.position.set(0, 0, -1.8); scene.add(consoleGrp); tagClickable(consoleGrp, 'console');
 
-      // 左右音箱
       const woofers = [];
-      [-1.02, 1.02].forEach(x => {
+      [-1.04, 1.04].forEach(x => {
         const sp = new THREE.Group();
-        const sb = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.56, 0.34), darkMat); sb.castShadow = true; sp.add(sb);
-        const w = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0x3b3330, roughness: 0.6 }));
-        w.rotation.x = -Math.PI / 2; w.position.set(0, -0.08, 0.15); sp.add(w); woofers.push(w);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.014, 10, 24), new THREE.MeshStandardMaterial({ color: 0xe8b87d, metalness: 0.7, roughness: 0.3 }));
-        ring.position.set(0, -0.08, 0.17); sp.add(ring);
-        sp.position.set(x, 1.0, -1.82); scene.add(sp);
+        const sb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.58, 0.36), walnutMat); sb.castShadow = true; sp.add(sb);
+        const face = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.54, 0.02), darkMat); face.position.z = 0.175; sp.add(face);
+        const w = new THREE.Mesh(new THREE.ConeGeometry(0.115, 0.06, 22), new THREE.MeshStandardMaterial({ color: 0x3b3330, roughness: 0.55 }));
+        w.rotation.x = -Math.PI/2; w.position.set(0, -0.08, 0.17); sp.add(w); woofers.push(w);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.014, 10, 26), new THREE.MeshStandardMaterial({ color: 0xe8b87d, metalness: 0.75, roughness: 0.28 }));
+        ring.position.set(0, -0.08, 0.19); sp.add(ring);
+        sp.position.set(x, 1.01, -1.82); scene.add(sp);
       });
 
-      // 音乐台柔和频谱光柱
       const specBars = [];
       for (let i = 0; i < 20; i++) {
         const bm = new THREE.MeshStandardMaterial({ color: 0xffd092, emissive: 0xffb870, emissiveIntensity: 0.6, transparent: true, opacity: 0.85 });
-        const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1, 0.04), bm);
-        b.position.set(-0.95 + (i / 19) * 1.9, 1.25, -2.18);
-        b.scale.y = 0.08;
-        scene.add(b); specBars.push(b);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.058, 1, 0.04), bm);
+        b.position.set(-0.95 + (i/19)*1.9, 1.25, -2.18); b.scale.y = 0.08; scene.add(b); specBars.push(b);
       }
 
-      // 3. 温暖木质立式钢琴（左侧）
+      // 3. 温暖木钢琴（带真实乐谱贴图 + 琴凳）
       const piano = new THREE.Group();
-      const pBody = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.22, 0.55), walnutMat); pBody.position.y = 0.61; pBody.castShadow = true; piano.add(pBody);
-      const pBed = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.1, 0.36), walnutMat); pBed.position.set(0, 0.72, 0.4); piano.add(pBed);
-      const keyHit3D = Array(8).fill(0);
-      const pKeys3D = [];
+      const pBody = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.24, 0.56), walnutMat); pBody.position.y = 0.62; pBody.castShadow = true; piano.add(pBody);
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.36), new THREE.MeshStandardMaterial({ map: sheetTex, roughness: 0.9 }));
+      sheet.position.set(0, 1.06, 0.285); piano.add(sheet);
+      const pBed = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.1, 0.38), walnutMat); pBed.position.set(0, 0.72, 0.42); piano.add(pBed);
+      const keyHit3D = Array(8).fill(0), pKeys3D = [];
       for (let i = 0; i < 8; i++) {
-        const km = new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: 0.3, emissive: 0xffcf88, emissiveIntensity: 0 });
-        const k = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.28), km);
-        k.position.set(-0.56 + i * 0.16, 0.79, 0.42); piano.add(k);
-        pKeys3D.push({ mesh: k, mat: km });
+        const km = new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: 0.28, emissive: 0xffcf88, emissiveIntensity: 0 });
+        const k = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.29), km);
+        k.position.set(-0.56 + i*0.16, 0.79, 0.42); piano.add(k); pKeys3D.push({ mesh: k, mat: km });
       }
-      piano.position.set(-2.35, 0, -0.45); piano.rotation.y = 0.48;
-      scene.add(piano); tagClickable(piano, 'piano');
+      piano.position.set(-2.35, 0, -0.45); piano.rotation.y = 0.48; scene.add(piano); tagClickable(piano, 'piano');
 
-      // 4. 原声木吉他（右侧木架）
+      // 4. 原声木吉他（带琴弦与音孔圈）
       const guitar = new THREE.Group();
-      const gb1 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 24), oakMat); gb1.rotation.x = Math.PI / 2; gb1.position.y = 0.46; gb1.castShadow = true; guitar.add(gb1);
-      const gb2 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 24), oakMat); gb2.rotation.x = Math.PI / 2; gb2.position.y = 0.74; gb2.castShadow = true; guitar.add(gb2);
+      const gb1 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 26), floorMat); gb1.rotation.x = Math.PI/2; gb1.position.y = 0.46; gb1.castShadow = true; guitar.add(gb1);
+      const gb2 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 26), floorMat); gb2.rotation.x = Math.PI/2; gb2.position.y = 0.74; gb2.castShadow = true; guitar.add(gb2);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(0.08, 18), darkMat); hole.position.set(0, 0.56, 0.052); guitar.add(hole);
+      const rosette = new THREE.Mesh(new THREE.RingGeometry(0.082, 0.098, 22), new THREE.MeshBasicMaterial({ color: 0xf2d2a8 })); rosette.position.set(0, 0.56, 0.053); guitar.add(rosette);
       const neck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.78, 0.045), walnutMat); neck.position.y = 1.15; guitar.add(neck);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.18, 0.045), walnutMat); head.position.y = 1.58; guitar.add(head);
-      guitar.position.set(2.38, 0, -0.48); guitar.rotation.set(-0.14, -0.52, 0.08);
-      scene.add(guitar); tagClickable(guitar, 'guitar');
+      guitar.position.set(2.38, 0, -0.48); guitar.rotation.set(-0.14, -0.52, 0.08); scene.add(guitar); tagClickable(guitar, 'guitar');
 
-      // 落地暖灯 & 绿植
-      const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 2.2, 10), metalMat); lampPole.position.set(-2.95, 1.1, 1.25); scene.add(lampPole);
-      const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 0.38, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xf7e4c4, side: THREE.DoubleSide, emissive: 0xffc67d, emissiveIntensity: 0.45 }));
+      // 落地灯 + 绿植 + 艺术挂画
+      const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.03, 2.2, 10), metalMat); lampPole.position.set(-2.95, 1.1, 1.25); scene.add(lampPole);
+      const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 0.38, 22, 1, true), new THREE.MeshStandardMaterial({ color: 0xf7e4c4, side: THREE.DoubleSide, emissive: 0xffc67d, emissiveIntensity: 0.45 }));
       lampShade.position.set(-2.95, 2.22, 1.25); scene.add(lampShade);
-
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.36, 16), new THREE.MeshStandardMaterial({ color: 0xc47e5c, roughness: 0.78 }));
-      pot.position.set(2.95, 0.18, -1.6); scene.add(pot);
-      for (let i = 0; i < 7; i++) {
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshStandardMaterial({ color: 0x3b6e52, roughness: 0.7 }));
-        const a = (i / 7) * Math.PI * 2;
-        leaf.position.set(2.95 + Math.cos(a) * 0.16, 0.56 + (i % 3) * 0.12, -1.6 + Math.sin(a) * 0.16);
-        leaf.scale.set(1.2, 0.45, 0.8); scene.add(leaf);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.36, 18), new THREE.MeshStandardMaterial({ color: 0xc47e5c, roughness: 0.75 })); pot.position.set(2.95, 0.18, -1.6); scene.add(pot);
+      for (let i = 0; i < 8; i++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), new THREE.MeshStandardMaterial({ color: 0x3b6e52, roughness: 0.68 }));
+        const a = (i/8)*Math.PI*2; leaf.position.set(2.95+Math.cos(a)*0.16, 0.56+(i%3)*0.12, -1.6+Math.sin(a)*0.16);
+        leaf.scale.set(1.25, 0.38, 0.75); leaf.rotation.z = (Math.random()-0.5)*0.4; scene.add(leaf);
       }
-
-      // 墙面黑胶装饰画
-      [[-2.85, 2.45, 0xe89c78], [2.85, 2.45, 0x8cb8a8]].forEach(([x, y, col]) => {
-        const fr = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.04), trimMat); fr.position.set(x, y, -2.38); scene.add(fr);
-        const cv = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 })); cv.position.set(x, y, -2.355); scene.add(cv);
+      const art1 = makeArtTex('#2a1d3d', '#c96f6b', '#f2be85', 0.56);
+      const art2 = makeArtTex('#17293b', '#4d828c', '#c8e0cc', 0.34);
+      [[-2.85, 2.45, art1], [2.85, 2.45, art2]].forEach(([x, y, tex]) => {
+        const fr = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.04), trimMat); fr.position.set(x, y, -2.38); scene.add(fr);
+        const cv = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88 })); cv.position.set(x, y, -2.355); scene.add(cv);
       });
 
-      // ---- 视角切换 + 拖动旋转 + 点击 3D 乐器 ----
+      // ---- 互动 3D 伙伴角色（温暖 Lo-fi 小人：毛衣 + 耳机，会跟着你去弹乐器、坐沙发晃头！） ----
+      const character = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4cfb2, roughness: 0.65 });
+      const sweaterMat = new THREE.MeshStandardMaterial({ color: 0xd98a6c, roughness: 0.88 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x353e4a, roughness: 0.85 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x2f231e, roughness: 0.72 });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 0.54, 16), sweaterMat); torso.position.y = 0.86; torso.castShadow = true; character.add(torso);
+      const headGrp = new THREE.Group(); headGrp.position.y = 1.32;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 20), skinMat); head.castShadow = true; headGrp.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 16, 0, Math.PI*2, 0, Math.PI*0.62), hairMat); hair.position.y = 0.03; headGrp.add(hair);
+      // 眼睛
+      [-0.065, 0.065].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), new THREE.MeshBasicMaterial({ color: 0x1e1612 }));
+        eye.position.set(ex, -0.01, -0.175); headGrp.add(eye);
+      });
+      // 头戴式耳机
+      const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.022, 8, 22, Math.PI), darkMat); hpBand.rotation.z = 0; hpBand.position.y = 0.02; headGrp.add(hpBand);
+      [-0.2, 0.2].forEach(hx => {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 14), darkMat); cup.rotation.z = Math.PI/2; cup.position.set(hx, 0, 0); headGrp.add(cup);
+      });
+      character.add(headGrp);
+
+      // 双臂
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.42, 10), sweaterMat); armL.position.set(-0.24, 0.88, -0.06); armL.rotation.x = 0.6; character.add(armL);
+      const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.42, 10), sweaterMat); armR.position.set(0.24, 0.88, -0.06); armR.rotation.x = 0.6; character.add(armR);
+      // 双腿
+      [-0.09, 0.09].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.52, 10), pantsMat); leg.position.set(lx, 0.42, 0.14); leg.rotation.x = Math.PI / 2.2; character.add(leg);
+      });
+
+      const CHAR_POS = {
+        room:    { x: -0.45, y: -0.06, z: 2.15, rotY: 0.18 },
+        sofa:    { x: 0.58,  y: -0.06, z: 2.15, rotY: -0.25 },
+        console: { x: -0.9,  y: 0.08,  z: -1.15, rotY: 0.45 },
+        piano:   { x: -1.65, y: -0.06, z: 0.12, rotY: -1.08 },
+        guitar:  { x: 1.85,  y: -0.06, z: -0.05, rotY: 1.05 },
+        kalimba: { x: 0.0,   y: -0.06, z: 1.95, rotY: 0.0 }
+      };
+      let charTgt = { ...CHAR_POS.room };
+      let charActionPulse = 0, charWaveTimer = 0;
+      const greetings = ['你好呀～今天想听点什么？', '点我旁边的钢琴或吉他试试！', '这个节奏好舒服～', '坐沙发上放空一会儿吧 ☕', '这首歌我超喜欢！'];
+      character.position.set(charTgt.x, charTgt.y, charTgt.z);
+      scene.add(character);
+      character.traverse(c => { if (c.isMesh) c.userData.isCharacter = true; });
+      clickables.push(character);
+
       function setView(name) {
-        const v = VIEWS[name] || VIEWS.room;
-        camTgt = { ...v };
+        camTgt = { ...(VIEWS[name] || VIEWS.room) };
+        charTgt = { ...(CHAR_POS[name] || CHAR_POS.room) };
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
         document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
-        const dr = document.getElementById('drawer-' + name);
-        if (dr) dr.classList.add('open');
+        const dr = document.getElementById('drawer-' + name); if (dr) dr.classList.add('open');
         document.body.classList.toggle('sofa-hud-hidden', name === 'sofa');
-        const labels = { room: '我的音乐屋', sofa: '沙发放松听歌中', console: '音乐台', piano: '木钢琴', guitar: '原声吉他', kalimba: '拇指琴' };
+        const labels = { room: '我的音乐屋', sofa: '和伙伴坐沙发听歌', console: '音乐台', piano: '木钢琴', guitar: '原声吉他', kalimba: '拇指琴' };
         document.getElementById('roomLabel').textContent = labels[name] || '我的音乐屋';
         document.getElementById('hint').style.opacity = name === 'room' ? '1' : '0';
       }
 
-      const raycaster = new THREE.Raycaster();
-      const pointerNDC = new THREE.Vector2();
+      const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2();
       let dragging = false, moved = false, lastX = 0, lastY = 0;
-
       canvas.addEventListener('pointerdown', e => { dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY; });
       canvas.addEventListener('pointermove', e => {
         if (!dragging) return;
@@ -845,27 +872,28 @@
           pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
           raycaster.setFromCamera(pointerNDC, camera);
           const hits = raycaster.intersectObjects(clickables, true);
-          if (hits.length > 0 && hits[0].object.userData.view) {
-            setView(hits[0].object.userData.view);
+          if (hits.length > 0) {
+            if (hits[0].object.userData.isCharacter) {
+              charWaveTimer = 1.6;
+              playKalimba(76, false);
+              toast('伙伴：' + greetings[Math.floor(Math.random() * greetings.length)]);
+            } else if (hits[0].object.userData.view) {
+              setView(hits[0].object.userData.view);
+            }
           }
         }
         dragging = false;
       });
 
-      // 绑定按钮
       document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
       document.querySelectorAll('.close-drawer').forEach(b => b.addEventListener('click', () => setView('sofa')));
       document.getElementById('recBtn').addEventListener('click', toggleRecord);
       document.getElementById('importBtn').addEventListener('click', () => document.getElementById('audioFileInput').click());
       document.getElementById('audioFileInput').addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const url = URL.createObjectURL(file);
-        const name = file.name.replace(/\.[^.]+$/, '');
+        const file = e.target.files?.[0]; if (!file) return;
+        const url = URL.createObjectURL(file), name = file.name.replace(/\.[^.]+$/, '');
         tracks.unshift({ id: 'imp_' + Date.now(), title: name, type: 'audio', url });
-        renderTrackList();
-        playTrack(0);
-        toast(`已导入音乐：${name}`);
+        renderTrackList(); playTrack(0); toast(`已导入音乐：${name}`);
       });
       document.getElementById('playTrackBtn').addEventListener('click', () => {
         if (activeTrackIdx < 0) { playTrack(0); return; }
@@ -873,43 +901,30 @@
         if (tr.type === 'audio' && musicAudioEl) {
           if (musicAudioEl.paused) { ensureAudio(); musicAudioEl.play(); document.getElementById('playTrackBtn').textContent = '❚❚ 暂停'; document.getElementById('statusDot').classList.add('live'); }
           else stopAllPlayback();
-        } else {
-          if (isRecPlaying) stopAllPlayback(); else playTrack(activeTrackIdx);
-        }
+        } else { if (isRecPlaying) stopAllPlayback(); else playTrack(activeTrackIdx); }
       });
-      document.getElementById('musicVol').addEventListener('input', e => {
-        if (musicGainNode) musicGainNode.gain.value = Number(e.target.value) / 100;
-      });
-      document.getElementById('seekBar').addEventListener('input', e => {
-        if (musicAudioEl && musicAudioEl.duration) musicAudioEl.currentTime = (Number(e.target.value) / 100) * musicAudioEl.duration;
-      });
+      document.getElementById('musicVol').addEventListener('input', e => { if (musicGainNode) musicGainNode.gain.value = Number(e.target.value) / 100; });
+      document.getElementById('seekBar').addEventListener('input', e => { if (musicAudioEl && musicAudioEl.duration) musicAudioEl.currentTime = (Number(e.target.value) / 100) * musicAudioEl.duration; });
       document.getElementById('rainBtn').addEventListener('click', () => {
-        ensureAudio(); rainOn = !rainOn;
-        rainGain.gain.setTargetAtTime(rainOn ? 0.35 : 0, audioCtx.currentTime, 0.3);
+        ensureAudio(); rainOn = !rainOn; rainGain.gain.setTargetAtTime(rainOn ? 0.35 : 0, audioCtx.currentTime, 0.3);
         document.getElementById('rainBtn').classList.toggle('active', rainOn);
       });
       document.getElementById('moodBtn').addEventListener('click', () => {
-        moodIdx = (moodIdx + 1) % MOODS.length;
-        const m = MOODS[moodIdx];
-        scene.background.setHex(m.bg); scene.fog.color.setHex(m.fog);
-        skyMat.color.setHex(m.sky); floorLampLight.color.setHex(m.lamp);
-        hemi.color.setHex(m.hemiTop); hemi.groundColor.setHex(m.hemiBot);
+        moodIdx = (moodIdx + 1) % MOODS.length; const m = MOODS[moodIdx];
+        scene.background.setHex(m.bg); scene.fog.color.setHex(m.bg);
+        skyMat.map = skyTextures[moodIdx]; skyMat.needsUpdate = true;
+        floorLampLight.color.setHex(m.lamp); hemi.color.setHex(m.hemiTop); hemi.groundColor.setHex(m.hemiBot);
         rainPts.visible = m.rain;
         specBars.forEach(b => { b.material.color.setHex(m.accent); b.material.emissive.setHex(m.accent); });
         document.getElementById('moodBtn').textContent = m.label;
       });
 
-      function resize() {
-        const w = window.innerWidth, h = window.innerHeight;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h; camera.updateProjectionMatrix();
-      }
+      function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
       window.addEventListener('resize', resize);
 
       let lastT = performance.now(), tAcc = 0;
       function animate(ts) {
-        const dt = Math.min(0.05, Math.max(0.001, (ts - lastT) / 1000));
-        lastT = ts; tAcc += dt;
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastT) / 1000)); lastT = ts; tAcc += dt;
 
         camCur.theta += (camTgt.theta - camCur.theta) * Math.min(1, dt * 4);
         camCur.phi += (camTgt.phi - camCur.phi) * Math.min(1, dt * 4);
@@ -917,7 +932,6 @@
         camCur.tx += (camTgt.tx - camCur.tx) * Math.min(1, dt * 4);
         camCur.ty += (camTgt.ty - camCur.ty) * Math.min(1, dt * 4);
         camCur.tz += (camTgt.tz - camCur.tz) * Math.min(1, dt * 4);
-
         camera.position.set(
           camCur.tx + Math.sin(camCur.theta) * Math.sin(camCur.phi) * camCur.r,
           camCur.ty + Math.cos(camCur.phi) * camCur.r,
@@ -925,47 +939,47 @@
         );
         camera.lookAt(camCur.tx, camCur.ty, camCur.tz);
 
-        const playingNow = isRecPlaying || (musicAudioEl && !musicAudioEl.paused);
-        if (playingNow) {
-          vinyl.rotation.y -= dt * 1.6;
-          armPivot.rotation.y += (0.28 - armPivot.rotation.y) * Math.min(1, dt * 4);
-        } else {
-          armPivot.rotation.y += (-0.12 - armPivot.rotation.y) * Math.min(1, dt * 4);
-        }
+        // 伙伴平滑移动 + 随音乐点头摇摆 + 挥手互动
+        character.position.x += (charTgt.x - character.position.x) * Math.min(1, dt * 3.5);
+        character.position.y += (charTgt.y - character.position.y) * Math.min(1, dt * 3.5);
+        character.position.z += (charTgt.z - character.position.z) * Math.min(1, dt * 3.5);
+        character.rotation.y += (charTgt.rotY - character.rotation.y) * Math.min(1, dt * 3.5);
 
-        // 真实频谱分析（同时响应导入音乐 & 现场乐器！）
+        const playingNow = isRecPlaying || (musicAudioEl && !musicAudioEl.paused);
         let low = 0;
-        if (analyser && playingNow) {
-          analyser.getByteFrequencyData(freqData);
-          low = (freqData[1] + freqData[2] + freqData[3]) / (255 * 3);
-        }
+        if (analyser && playingNow) { analyser.getByteFrequencyData(freqData); low = (freqData[1] + freqData[2] + freqData[3]) / (255 * 3); }
         energyLow = Math.max(low, energyLow - dt * 2.5);
         energyMid = Math.max(0, energyMid - dt * 2.5);
         energyHigh = Math.max(0, energyHigh - dt * 2.5);
+        charActionPulse = Math.max(0, charActionPulse - dt * 3.0);
 
-        woofers.forEach(w => { w.position.z = 0.15 + energyLow * 0.045; });
-        stageLight.intensity = 2.0 + energyLow * 1.2 + energyMid * 0.8;
-
-        for (let i = 0; i < 8; i++) {
-          keyHit3D[i] = Math.max(0, keyHit3D[i] - dt * 3.5);
-          pKeys3D[i].mesh.position.y = 0.79 - keyHit3D[i] * 0.02;
-          pKeys3D[i].mat.emissiveIntensity = keyHit3D[i] * 0.85;
+        headGrp.rotation.x = Math.sin(tAcc * (playingNow ? 4.2 : 1.5)) * (playingNow ? 0.08 + energyLow * 0.14 : 0.03);
+        torso.rotation.z = Math.sin(tAcc * (playingNow ? 2.1 : 0.9)) * (playingNow ? 0.045 : 0.015);
+        if (charWaveTimer > 0) {
+          charWaveTimer -= dt;
+          armR.rotation.x = -1.6 + Math.sin(tAcc * 14) * 0.45;
+          armR.rotation.z = -0.35;
+        } else {
+          armR.rotation.z = 0;
+          armR.rotation.x = 0.6 + Math.sin(tAcc * 8) * charActionPulse * 0.25;
+          armL.rotation.x = 0.6 + Math.cos(tAcc * 8) * charActionPulse * 0.25;
         }
 
+        if (playingNow) { vinyl.rotation.y -= dt * 1.6; armPivot.rotation.y += (0.28 - armPivot.rotation.y) * Math.min(1, dt * 4); }
+        else armPivot.rotation.y += (-0.12 - armPivot.rotation.y) * Math.min(1, dt * 4);
+
+        woofers.forEach(w => { w.position.z = 0.17 + energyLow * 0.045; });
+        stageLight.intensity = 2.1 + energyLow * 1.2 + energyMid * 0.8;
+        for (let i = 0; i < 8; i++) { keyHit3D[i] = Math.max(0, keyHit3D[i] - dt * 3.5); pKeys3D[i].mesh.position.y = 0.79 - keyHit3D[i] * 0.02; pKeys3D[i].mat.emissiveIntensity = keyHit3D[i] * 0.85; }
         for (let i = 0; i < specBars.length; i++) {
           const v = (analyser && playingNow) ? (freqData[i % freqData.length] / 255) : (0.05 + 0.04 * Math.sin(tAcc * 1.8 + i * 0.4));
           const h = Math.max(0.05, v * 0.95);
           specBars[i].scale.y += (h - specBars[i].scale.y) * Math.min(1, dt * 12);
           specBars[i].position.y = 1.2 + specBars[i].scale.y * 0.5;
         }
-
         if (rainPts.visible) {
           const rp = rainGeo.attributes.position;
-          for (let i = 0; i < rainCount; i++) {
-            let y = rp.getY(i) - dt * 3.5;
-            if (y < 1.1) y = 4.0;
-            rp.setY(i, y);
-          }
+          for (let i = 0; i < rainCount; i++) { let y = rp.getY(i) - dt * 3.5; if (y < 1.1) y = 4.0; rp.setY(i, y); }
           rp.needsUpdate = true;
         }
 
@@ -973,9 +987,7 @@
         requestAnimationFrame(animate);
       }
 
-      renderTrackList();
-      resize();
-      requestAnimationFrame(animate);
+      renderTrackList(); resize(); requestAnimationFrame(animate);
     })();
   </script>
 </body>
