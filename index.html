@@ -148,29 +148,46 @@
     .sofa-quiet .nav-bar { opacity: 0.62; transition: opacity 0.3s ease; }
     .sofa-quiet .brand:hover, .sofa-quiet .nav-bar:hover { opacity: 1; }
 
-    /* 第一人称极简行走键（仅在漫步模式显示，iPad 单手友好） */
-    .walk-pad {
-      position: fixed; left: 16px; bottom: 68px; z-index: 18;
-      display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(2, 34px); gap: 5px;
+    /* 丝滑虚拟摇杆（iPad 360° 无级行走） */
+    .joy-base {
+      position: fixed; left: 18px; bottom: 68px; z-index: 18;
+      width: 96px; height: 96px; border-radius: 50%;
+      background: rgba(14, 15, 18, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      display: flex; align-items: center; justify-content: center;
       opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+      touch-action: none;
     }
-    .walk-pad.show { opacity: 0.82; pointer-events: auto; }
-    .wp-btn {
-      appearance: none; -webkit-appearance: none;
-      width: 34px; height: 34px; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(14,15,18,0.62); color: rgba(237,232,224,0.88);
-      font-size: 13px; display: flex; align-items: center; justify-content: center;
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      cursor: pointer; touch-action: none;
+    .joy-base.show { opacity: 0.9; pointer-events: auto; }
+    .joy-knob {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f5ece0, #c9b9a3);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      transition: transform 0.06s linear;
     }
-    .wp-btn:active, .wp-btn.held { background: rgba(216,166,115,0.38); border-color: #d8a673; color: #fff; }
     .walk-tip {
       position: fixed; left: 50%; bottom: 62px; transform: translateX(-50%);
       font-size: 11px; color: rgba(237,232,224,0.58); letter-spacing: 0.04em;
       pointer-events: none; z-index: 15; transition: opacity 0.4s ease;
       text-shadow: 0 2px 8px rgba(0,0,0,0.75); white-space: nowrap;
     }
+    .journal-area {
+      width: 100%; min-height: 112px; max-height: 200px;
+      background: rgba(255,255,255,0.04); color: #f4eee5;
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+      padding: 10px 12px; font-size: 13px; line-height: 1.75;
+      outline: none; resize: vertical; font-family: inherit;
+      user-select: text; -webkit-user-select: text;
+    }
+    .journal-area:focus { border-color: rgba(216,166,115,0.55); }
+    .track-del {
+      background: transparent; border: none; color: rgba(237,232,224,0.35);
+      font-size: 12px; cursor: pointer; padding: 0 4px;
+    }
+    .track-del:hover { color: #ff8e8e; }
   </style>
 </head>
 <body>
@@ -185,35 +202,38 @@
     </div>
     <div class="top-actions">
       <button id="rainBtn" class="btn">雨声</button>
+      <button id="crackleBtn" class="btn" title="黑胶底噪">黑胶噪</button>
       <button id="moodBtn" class="btn">深夜暖光</button>
+      <button id="artBtn" class="btn" title="从相册换挂画">换挂画</button>
       <button id="recBtn" class="btn">● 录制</button>
     </div>
   </div>
 
-  <div class="walk-pad show" id="walkPad">
-    <div></div><button class="wp-btn" data-dir="fwd" aria-label="前进">↑</button><div></div>
-    <button class="wp-btn" data-dir="left" aria-label="左移">←</button>
-    <button class="wp-btn" data-dir="back" aria-label="后退">↓</button>
-    <button class="wp-btn" data-dir="right" aria-label="右移">→</button>
+  <div class="joy-base show" id="walkPad">
+    <div class="joy-knob" id="joyKnob"></div>
   </div>
-  <div class="walk-tip" id="walkTip">拖动环顾四周 · 点地面走过去 · WASD 行走</div>
+  <div class="walk-tip" id="walkTip">拖动摇杆走动 · 点地面走过去 · 拖动屏幕旋转 · 双指/滚轮缩放</div>
 
   <div class="whisper glass" id="whisper"></div>
-  <input type="file" id="audioFileInput" accept="audio/*" style="display:none" />
+  <input type="file" id="audioFileInput" accept="audio/*" multiple style="display:none" />
+  <input type="file" id="artFileInput" accept="image/*" style="display:none" />
 
   <div class="bottom-dock">
     <div class="panel glass" id="panel-console">
       <div class="panel-head">
         <span class="panel-title">TURNTABLE CONSOLE · 音乐台</span>
-        <div style="display:flex;gap:6px;">
-          <button id="importBtn" class="btn accent">导入音乐</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="overdubBtn" class="btn" title="边放当前作品边叠录新乐器">● 叠录</button>
+          <button id="importBtn" class="btn accent">导入多首</button>
           <button class="btn close-panel">收起</button>
         </div>
       </div>
       <div class="player-line">
+        <button id="prevTrackBtn" class="btn" style="padding:4.5px 9px;" title="上一首">⏮</button>
         <button id="playTrackBtn" class="btn active" style="padding:4.5px 13px;">播放</button>
+        <button id="nextTrackBtn" class="btn" style="padding:4.5px 9px;" title="下一首">⏭</button>
         <div class="track-name" id="nowTitle">导入 MP3 / WAV / M4A，或录制你的演奏</div>
-        <input type="range" id="musicVol" min="0" max="100" value="84" style="max-width:72px;" />
+        <input type="range" id="musicVol" min="0" max="100" value="84" style="max-width:66px;" />
       </div>
       <div class="prog-line">
         <span id="curTime">0:00</span>
@@ -250,6 +270,14 @@
       <div class="kalimba-row" id="kalimbaRow"></div>
     </div>
 
+    <div class="panel glass" id="panel-journal">
+      <div class="panel-head">
+        <span class="panel-title">NOTEBOOK · 歌词与心情笔记（自动保存）</span>
+        <button class="btn close-panel">收起</button>
+      </div>
+      <textarea id="journalText" class="journal-area" placeholder="坐在这里听歌时，随手写下几句歌词或今晚的心情…"></textarea>
+    </div>
+
     <div class="nav-bar glass">
       <button class="btn nav-btn active" data-view="walk">漫步</button>
       <button class="btn nav-btn" data-view="sofa">沙发</button>
@@ -257,6 +285,7 @@
       <button class="btn nav-btn" data-view="piano">钢琴</button>
       <button class="btn nav-btn" data-view="guitar">吉他</button>
       <button class="btn nav-btn" data-view="kalimba">拇指琴</button>
+      <button class="btn nav-btn" data-view="journal">笔记</button>
       <button class="btn nav-btn" data-view="room">俯视</button>
     </div>
   </div>
@@ -520,6 +549,18 @@
           rainGain = audioCtx.createGain(); rainGain.gain.value = 0;
           rSrc.connect(rl); rl.connect(rainGain); rainGain.connect(audioCtx.destination); rSrc.start();
 
+          // 温暖黑胶底噪层 (Vinyl Crackle)
+          const cBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 4, audioCtx.sampleRate);
+          const cd = cBuf.getChannelData(0);
+          for (let i = 0; i < cd.length; i++) {
+            const dust = Math.random() < 0.00055 ? (Math.random() * 2 - 1) * 0.65 : 0;
+            cd[i] = dust + (Math.random() * 2 - 1) * 0.012;
+          }
+          const cSrc = audioCtx.createBufferSource(); cSrc.buffer = cBuf; cSrc.loop = true;
+          const chp = audioCtx.createBiquadFilter(); chp.type = 'highpass'; chp.frequency.value = 1800;
+          crackleGain = audioCtx.createGain(); crackleGain.gain.value = 0;
+          cSrc.connect(chp); chp.connect(crackleGain); crackleGain.connect(audioCtx.destination); cSrc.start();
+
           musicAudioEl = new Audio(); musicAudioEl.crossOrigin = 'anonymous';
           musicGainNode = audioCtx.createGain(); musicGainNode.gain.value = 0.84;
           musicSrcNode = audioCtx.createMediaElementSource(musicAudioEl);
@@ -530,8 +571,11 @@
             document.getElementById('durTime').textContent = fmtTime(musicAudioEl.duration);
           });
           musicAudioEl.addEventListener('ended', () => {
-            document.getElementById('playTrackBtn').textContent = '播放';
-            document.getElementById('statusDot').classList.remove('live');
+            if (tracks.length > 1) playTrack((activeTrackIdx + 1) % tracks.length);
+            else {
+              document.getElementById('playTrackBtn').textContent = '播放';
+              document.getElementById('statusDot').classList.remove('live');
+            }
           });
         }
         if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -575,8 +619,9 @@
         if (rec) recordEvent('kalimba', midi);
       }
 
-      // 录制与曲目列表
-      let isRecording = false, recStart = 0, recEvents = [], activeTrackIdx = -1, recPlayTimers = [], isRecPlaying = false;
+      // 录制、自由叠录与曲目列表
+      let crackleGain = null, crackleOn = false;
+      let isRecording = false, isOverdub = false, recStart = 0, recEvents = [], activeTrackIdx = -1, recPlayTimers = [], isRecPlaying = false;
       let tracks = [{
         id: 'demo1', title: 'Rainy Side A · 听音示范', type: 'recorded', duration: 7.4,
         events: [
@@ -587,17 +632,36 @@
           { t: 6.2, inst: 'piano', midi: 60 }
         ]
       }];
-      function recordEvent(inst, midi) { if (isRecording) recEvents.push({ t: (performance.now()-recStart)/1000, inst, midi }); }
-      function toggleRecord() {
-        ensureAudio(); const btn = document.getElementById('recBtn'), dot = document.getElementById('statusDot');
-        if (!isRecording) { isRecording = true; recStart = performance.now(); recEvents = []; btn.textContent = '■ 停止'; btn.classList.add('recording'); dot.classList.add('rec'); showWhisper('正在录制，随意弹奏即可'); }
-        else {
-          isRecording = false; btn.textContent = '● 录制'; btn.classList.remove('recording'); dot.classList.remove('rec');
+      function recordEvent(inst, midi) {
+        if (!isRecording) return;
+        const elapsed = (performance.now() - recStart) / 1000;
+        const tr = tracks[activeTrackIdx];
+        const t = (isOverdub && tr && tr.type === 'recorded') ? (elapsed % (tr.duration + 0.6)) : elapsed;
+        recEvents.push({ t, inst, midi });
+      }
+      function toggleRecord(overdub = false) {
+        ensureAudio();
+        const btn = document.getElementById('recBtn'), obtn = document.getElementById('overdubBtn'), dot = document.getElementById('statusDot');
+        if (!isRecording) {
+          isRecording = true; isOverdub = overdub && activeTrackIdx >= 0 && tracks[activeTrackIdx]?.type === 'recorded';
+          recStart = performance.now(); recEvents = [];
+          btn.textContent = '■ 停止'; btn.classList.add('recording'); dot.classList.add('rec');
+          if (isOverdub) { obtn.classList.add('recording'); playTrack(activeTrackIdx); showWhisper('叠录中… 边听边加新乐器'); }
+          else showWhisper('正在录制，随意弹奏即可');
+        } else {
+          isRecording = false; btn.textContent = '● 录制'; btn.classList.remove('recording'); obtn.classList.remove('recording'); dot.classList.remove('rec');
           if (recEvents.length) {
-            const num = tracks.filter(t => t.type === 'recorded').length + 1;
-            tracks.unshift({ id: 'rec_'+Date.now(), title: `Studio Tape #${num}`, type: 'recorded', duration: Math.max(2,(performance.now()-recStart)/1000), events: [...recEvents] });
-            activeTrackIdx = 0; renderTrackList(); setView('console'); showWhisper(`已存入音乐台：Studio Tape #${num}`);
+            if (isOverdub && tracks[activeTrackIdx]?.type === 'recorded') {
+              tracks[activeTrackIdx].events = [...tracks[activeTrackIdx].events, ...recEvents].sort((a,b) => a.t - b.t);
+              showWhisper(`已叠录进：${tracks[activeTrackIdx].title}`);
+              playTrack(activeTrackIdx);
+            } else {
+              const num = tracks.filter(t => t.type === 'recorded').length + 1;
+              tracks.unshift({ id: 'rec_'+Date.now(), title: `Studio Tape #${num}`, type: 'recorded', duration: Math.max(2,(performance.now()-recStart)/1000), events: [...recEvents] });
+              activeTrackIdx = 0; renderTrackList(); setView('console'); showWhisper(`已存入音乐台：Studio Tape #${num}`);
+            }
           } else showWhisper('还没有弹下音符哦');
+          isOverdub = false;
         }
       }
       function stopAll() {
@@ -627,7 +691,18 @@
         const box = document.getElementById('trackList'); box.innerHTML = '';
         tracks.forEach((tr, i) => {
           const r = document.createElement('div'); r.className = 'track-item' + (i === activeTrackIdx ? ' active' : '');
-          r.innerHTML = `<span>${tr.title}</span><span style="opacity:.5;font-size:10px;">${tr.type==='audio'?'导入':'自录'}</span>`;
+          const nameSpan = document.createElement('span'); nameSpan.textContent = tr.title; nameSpan.style.flex = '1'; nameSpan.style.overflow = 'hidden'; nameSpan.style.textOverflow = 'ellipsis'; nameSpan.style.whiteSpace = 'nowrap';
+          const right = document.createElement('span'); right.style.display = 'inline-flex'; right.style.alignItems = 'center'; right.style.gap = '6px';
+          const tag = document.createElement('span'); tag.style.opacity = '.5'; tag.style.fontSize = '10px'; tag.textContent = tr.type==='audio'?'导入':'自录';
+          const del = document.createElement('button'); del.className = 'track-del'; del.textContent = '×'; del.title = '移除';
+          del.addEventListener('click', ev => {
+            ev.stopPropagation();
+            if (i === activeTrackIdx) { stopAll(); activeTrackIdx = -1; }
+            else if (i < activeTrackIdx) activeTrackIdx--;
+            tracks.splice(i, 1); renderTrackList();
+          });
+          right.appendChild(tag); right.appendChild(del);
+          r.appendChild(nameSpan); r.appendChild(right);
           r.addEventListener('click', () => playTrack(i)); box.appendChild(r);
         });
       }
@@ -835,12 +910,40 @@
       const pil1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.34, 0.14), creamMat); pil1.position.set(-0.98, 0.6, 0.2); pil1.rotation.set(-0.18, 0.25, 0.08); sofa.add(pil1);
       const pil2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.34, 0.14), creamMat); pil2.position.set(0.98, 0.6, 0.2); pil2.rotation.set(-0.18, -0.25, -0.08); sofa.add(pil2);
       const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.68), creamMat); blanket.position.set(-0.88, 0.45, -0.18); blanket.rotation.y = 0.08; sofa.add(blanket);
+
+      // 窝在沙发上的橘白小猫（轻轻呼吸、偶尔摇尾巴、点击互动）
+      const cat = new THREE.Group();
+      const catFur = new THREE.MeshStandardMaterial({ color: 0xc98b5b, roughness: 0.92 });
+      const catBelly = new THREE.MeshStandardMaterial({ color: 0xf2e6d6, roughness: 0.92 });
+      const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 14), catFur);
+      catBody.scale.set(1.28, 0.66, 0.95); catBody.castShadow = true; cat.add(catBody);
+      const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 14), catFur);
+      catHead.position.set(-0.17, 0.06, -0.05); catHead.castShadow = true; cat.add(catHead);
+      const catMuzzle = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), catBelly);
+      catMuzzle.position.set(-0.24, 0.04, -0.08); catMuzzle.scale.set(1, 0.7, 0.9); cat.add(catMuzzle);
+      [[-0.21, 0.145, -0.09, -0.2], [-0.14, 0.145, -0.01, 0.2]].forEach(([ex, ey, ez, rz]) => {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.075, 4), catFur);
+        ear.position.set(ex, ey, ez); ear.rotation.set(0, 0.4, rz); cat.add(ear);
+      });
+      const catTail = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.024, 8, 18, Math.PI * 0.9), catFur);
+      catTail.rotation.x = Math.PI / 2; catTail.position.set(0.16, -0.04, -0.06); cat.add(catTail);
+      cat.position.set(0.84, 0.50, -0.08); cat.rotation.y = 0.35;
+      cat.traverse(c => { if (c.isMesh) c.userData.action = 'cat'; });
+      sofa.add(cat); clickables.push(cat);
+      let catHappy = 0;
+
       sofa.position.set(0, 0, 2.35); scene.add(sofa); tag(sofa, 'sofa');
 
-      // 茶几 + 热咖啡杯(带蒸汽) + 艺术书 + 拇指琴
+      // 茶几 + 可点击热咖啡杯(带蒸汽) + 艺术书 + 拇指琴
       const table = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.06, 0.74), walnutMat); table.position.set(0, 0.42, 1.15); table.castShadow = true; table.receiveShadow = true; scene.add(table);
       [[-0.64,0.21,0.9],[0.64,0.21,0.9],[-0.64,0.21,1.4],[0.64,0.21,1.4]].forEach(p => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.42, 10), blkSteel); l.position.set(...p); scene.add(l); });
-      const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.11, 20), creamMat); mug.position.set(0.48, 0.505, 1.05); scene.add(mug);
+      const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.11, 20), creamMat); mug.position.set(0.48, 0.505, 1.05);
+      mug.userData.action = 'mug'; scene.add(mug); clickables.push(mug);
+      // 柔和咖啡蒸汽粒子
+      const steamN = 10, steamPos = new Float32Array(steamN * 3);
+      for (let i = 0; i < steamN; i++) { steamPos[i*3]=0.48+(Math.random()-0.5)*0.05; steamPos[i*3+1]=0.58+Math.random()*0.28; steamPos[i*3+2]=1.05+(Math.random()-0.5)*0.05; }
+      const steamGeo = new THREE.BufferGeometry(); steamGeo.setAttribute('position', new THREE.BufferAttribute(steamPos, 3));
+      const steamPts = new THREE.Points(steamGeo, new THREE.PointsMaterial({ color: 0xf4ece2, size: 0.036, transparent: true, opacity: 0.28 })); scene.add(steamPts);
       const book1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.032, 0.2), blkSteel); book1.position.set(-0.48, 0.466, 1.18); book1.rotation.y = 0.12; scene.add(book1);
       const book2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.028, 0.18), creamMat); book2.position.set(-0.46, 0.496, 1.16); book2.rotation.y = -0.08; scene.add(book2);
       const kalimba = new THREE.Group();
@@ -938,11 +1041,15 @@
       const stBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.2), blkSteel); stBase.position.set(0, 0.02, 0.01); guitar.add(stBase);
       guitar.position.set(2.38, 0.02, -0.32); guitar.rotation.set(-0.12, -0.52, 0.04); scene.add(guitar); tag(guitar, 'guitar');
 
-      // 落地灯（退到左侧墙角，不遮挡钢琴镜头）+ 雕塑感绿植 + 挂画
+      // 落地灯（退到左侧墙角，不遮挡钢琴镜头，可点击开关）+ 雕塑感绿植 + 可换挂画
       const lPole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 2.2, 10), blkSteel); lPole.position.set(-3.25, 1.1, -1.35); scene.add(lPole);
       const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 20), blkSteel); lBase.position.set(-3.25, 0.02, -1.35); scene.add(lBase);
       const lShade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.34, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xe6dcd0, side: THREE.DoubleSide, emissive: 0xd8a673, emissiveIntensity: 0.45 }));
       lShade.position.set(-3.25, 2.2, -1.35); scene.add(lShade);
+      let lampOn = true;
+      lPole.userData.action = 'lamp'; lShade.userData.action = 'lamp'; lBase.userData.action = 'lamp';
+      glassPane.userData.action = 'window';
+      clickables.push(lPole, lShade, lBase, glassPane);
 
       const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.38, 20), new THREE.MeshStandardMaterial({ color: 0x3b3835, roughness: 0.78 })); pot.position.set(3.05, 0.19, -1.48); pot.castShadow = true; scene.add(pot);
       const leafMat = new THREE.MeshStandardMaterial({ color: 0x3d5442, roughness: 0.62, side: THREE.DoubleSide });
@@ -958,9 +1065,11 @@
         leaf.scale.set(1.35, 0.14, 0.75);
         leaf.rotation.set(Math.sin(a) * 0.42, -a, -Math.cos(a) * 0.38); scene.add(leaf);
       }
+      const artMeshes = [];
       [[-2.85, 2.48, art1], [2.85, 2.48, art2]].forEach(([x, y, tex]) => {
         const fr = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.84, 0.03), blkSteel); fr.position.set(x, y, -2.36); scene.add(fr);
         const cv = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })); cv.position.set(x, y, -2.34); scene.add(cv);
+        artMeshes.push(cv);
       });
 
       // ================================================================
@@ -1031,8 +1140,8 @@
       // -Z 为人物正前方：精确朝向各乐器！
       const CHAR_SPOTS = {
         room:    { x: -0.45, z: 2.12, rotY: 0.12, pose: 'sit' },
-        sofa:    { x: 0.60,  z: 2.12, rotY: -0.20, pose: 'sit' },
-        console: { x: -0.92, z: -1.10, rotY: 0.42, pose: 'stand' },
+        sofa:    { x: -0.45, z: 2.12, rotY: 0.14, pose: 'sit' },
+        console: { x: -1.18, z: -1.05, rotY: 0.52, pose: 'stand' },
         piano:   { x: -1.94, z: 0.33, rotY: 0.48, pose: 'piano' },
         guitar:  { x: 1.98,  z: -0.05, rotY: -0.82, pose: 'guitar' },
         kalimba: { x: 0.0,   z: 1.96, rotY: 0.0, pose: 'sit' }
@@ -1073,7 +1182,7 @@
 
       // 站位时的舒适跟随镜头
       const STATION_CAM = {
-        sofa:    { yaw: 0.52, pitch: 1.25, dist: 3.1, ty: 0.85 },
+        sofa:    { yaw: 2.52, pitch: 1.24, dist: 3.15, ty: 0.72 },
         console: { yaw: 0.36, pitch: 1.24, dist: 2.8, ty: 0.92 },
         piano:   { yaw: -0.58, pitch: 1.22, dist: 2.9, ty: 0.88 },
         guitar:  { yaw: 0.62, pitch: 1.22, dist: 2.8, ty: 0.90 },
@@ -1094,10 +1203,11 @@
         return [nx, nz];
       }
 
-      // 行走键绑定（键盘 WASD/方向键 + iPad 屏幕方向键）
+      // 行走键绑定（键盘 WASD/方向键 + iPad 丝滑虚拟摇杆）
       const keyMap = { KeyW:'fwd', ArrowUp:'fwd', KeyS:'back', ArrowDown:'back', KeyA:'left', ArrowLeft:'left', KeyD:'right', ArrowRight:'right' };
       window.addEventListener('keydown', e => {
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
         const dir = keyMap[e.code];
         if (dir) {
           moveKeys[dir] = true;
@@ -1107,15 +1217,41 @@
       });
       window.addEventListener('keyup', e => { const dir = keyMap[e.code]; if (dir) moveKeys[dir] = false; });
 
-      document.querySelectorAll('.wp-btn').forEach(btn => {
-        const dir = btn.dataset.dir;
-        const on = e => { e.preventDefault(); moveKeys[dir] = true; btn.classList.add('held'); userMoved = true; if (viewMode !== 'walk') setView('walk', true); };
-        const off = e => { e.preventDefault(); moveKeys[dir] = false; btn.classList.remove('held'); };
-        btn.addEventListener('pointerdown', on);
-        btn.addEventListener('pointerup', off);
-        btn.addEventListener('pointerleave', off);
-        btn.addEventListener('pointercancel', off);
+      const joyBase = document.getElementById('walkPad');
+      const joyKnob = document.getElementById('joyKnob');
+      const joyVec = { x: 0, y: 0 };
+      let joyActive = false, joyPid = null;
+      function updateJoy(clientX, clientY) {
+        const r = joyBase.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const maxR = Math.max(20, (r.width - 40) / 2);
+        let dx = clientX - cx, dy = clientY - cy;
+        const d = Math.hypot(dx, dy);
+        if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+        joyVec.x = dx / maxR;
+        joyVec.y = dy / maxR;
+        joyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        userMoved = true;
+        if (viewMode !== 'walk') setView('walk', true);
+      }
+      function resetJoy() {
+        joyActive = false; joyPid = null;
+        joyVec.x = 0; joyVec.y = 0;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      }
+      joyBase.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        joyActive = true; joyPid = e.pointerId;
+        if (joyBase.setPointerCapture) joyBase.setPointerCapture(e.pointerId);
+        updateJoy(e.clientX, e.clientY);
       });
+      joyBase.addEventListener('pointermove', e => {
+        if (!joyActive || e.pointerId !== joyPid) return;
+        e.preventDefault(); e.stopPropagation();
+        updateJoy(e.clientX, e.clientY);
+      });
+      joyBase.addEventListener('pointerup', e => { if (e.pointerId === joyPid) resetJoy(); });
+      joyBase.addEventListener('pointercancel', e => { if (e.pointerId === joyPid) resetJoy(); });
 
       function setView(name, keepPos = false) {
         viewMode = name;
@@ -1146,15 +1282,39 @@
         document.body.classList.toggle('sofa-quiet', name === 'sofa');
         document.getElementById('walkPad').classList.toggle('show', name === 'walk');
         document.getElementById('walkTip').style.opacity = name === 'walk' ? '1' : '0';
-        const subs = { walk: '漫步', room: '俯视', sofa: '沙发聆听', console: '音乐台', piano: '柔和木钢琴', guitar: '原声木吉他', kalimba: '拇指琴' };
+        const subs = { walk: '漫步', room: '俯视', sofa: '沙发聆听', console: '音乐台', piano: '柔和木钢琴', guitar: '原声木吉他', kalimba: '拇指琴', journal: '听歌笔记' };
         document.getElementById('roomSub').textContent = subs[name] || '漫步';
       }
+
+      // 滚轮缩放 & iPad 双指捏合缩放
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const delta = e.deltaY * 0.0022;
+        if (viewMode === 'room') camTgt.r = Math.max(3.2, Math.min(10.0, camTgt.r + delta * 1.8));
+        else followDist = Math.max(1.6, Math.min(5.2, followDist + delta));
+      }, { passive: false });
+      let pinchStartDist = 0, pinchStartVal = 3.0;
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          pinchStartVal = viewMode === 'room' ? camTgt.r : followDist;
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          const ratio = pinchStartDist / Math.max(10, d);
+          if (viewMode === 'room') camTgt.r = Math.max(3.2, Math.min(10.0, pinchStartVal * ratio));
+          else followDist = Math.max(1.6, Math.min(5.2, pinchStartVal * ratio));
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchend', e => { if (e.touches.length < 2) pinchStartDist = 0; }, { passive: true });
 
       const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2();
       let dragging = false, moved = false, lastX = 0, lastY = 0;
       canvas.addEventListener('pointerdown', e => { dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY; });
       canvas.addEventListener('pointermove', e => {
-        if (!dragging) return;
+        if (!dragging || joyActive || pinchStartDist > 0) return;
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
         if (Math.hypot(dx, dy) > 4) moved = true;
         lastX = e.clientX; lastY = e.clientY;
@@ -1167,18 +1327,34 @@
         }
       });
       window.addEventListener('pointerup', e => {
-        if (dragging && !moved) {
+        if (dragging && !moved && !joyActive) {
           const r = canvas.getBoundingClientRect();
           pointerNDC.x = ((e.clientX - r.left)/r.width)*2 - 1;
           pointerNDC.y = -((e.clientY - r.top)/r.height)*2 + 1;
           raycaster.setFromCamera(pointerNDC, camera);
           const hits = raycaster.intersectObjects(clickables, true);
           if (hits.length > 0) {
-            if (hits[0].object.userData.isCharacter) {
+            const obj = hits[0].object;
+            if (obj.userData.isCharacter) {
               charWave = 1.8; playKalimba(76, false);
               showWhisper(greetings[Math.floor(Math.random()*greetings.length)]);
-            } else if (hits[0].object.userData.view) {
-              setView(hits[0].object.userData.view);
+            } else if (obj.userData.action === 'cat') {
+              catHappy = 2.2; playKalimba(81, false);
+              showWhisper('呼噜呼噜… 小猫很喜欢这首歌。');
+            } else if (obj.userData.action === 'mug') {
+              playKalimba(72, false);
+              showWhisper('喝了一口热咖啡，暖乎乎的。');
+            } else if (obj.userData.action === 'lamp') {
+              lampOn = !lampOn;
+              lampLight.intensity = lampOn ? 3.8 : 0.15;
+              floorLampHalo.visible = lampOn;
+              lShade.material.emissiveIntensity = lampOn ? 0.45 : 0.04;
+              showWhisper(lampOn ? '落地灯亮起来了，屋子暖暖的。' : '关掉了落地灯，光影更安静了。');
+            } else if (obj.userData.action === 'window') {
+              document.getElementById('moodBtn').click();
+              showWhisper(`窗外切换为：${MOODS[moodIdx].label}`);
+            } else if (obj.userData.view) {
+              setView(obj.userData.view);
             }
           } else if (viewMode !== 'room') {
             // 点击地面，直接让人物走过去！
@@ -1198,13 +1374,29 @@
 
       document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
       document.querySelectorAll('.close-panel').forEach(b => b.addEventListener('click', () => setView('walk', true)));
-      document.getElementById('recBtn').addEventListener('click', toggleRecord);
+      document.getElementById('recBtn').addEventListener('click', () => toggleRecord(false));
+      document.getElementById('overdubBtn').addEventListener('click', () => toggleRecord(true));
       document.getElementById('importBtn').addEventListener('click', () => document.getElementById('audioFileInput').click());
       document.getElementById('audioFileInput').addEventListener('change', e => {
-        const f = e.target.files?.[0]; if (!f) return;
-        const url = URL.createObjectURL(f), name = f.name.replace(/\.[^.]+$/, '');
-        tracks.unshift({ id: 'imp_'+Date.now(), title: name, type: 'audio', url });
-        renderTrackList(); playTrack(0); showWhisper(`已放入唱片：${name}`);
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.slice().reverse().forEach(f => {
+          const url = URL.createObjectURL(f), name = f.name.replace(/\.[^.]+$/, '');
+          tracks.unshift({ id: 'imp_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), title: name, type: 'audio', url });
+        });
+        renderTrackList(); playTrack(0);
+        showWhisper(files.length > 1 ? `已导入 ${files.length} 张唱片` : `已放入唱片：${tracks[0].title}`);
+        e.target.value = '';
+      });
+      document.getElementById('prevTrackBtn').addEventListener('click', () => {
+        if (!tracks.length) return;
+        const next = activeTrackIdx < 0 ? 0 : (activeTrackIdx - 1 + tracks.length) % tracks.length;
+        playTrack(next);
+      });
+      document.getElementById('nextTrackBtn').addEventListener('click', () => {
+        if (!tracks.length) return;
+        const next = activeTrackIdx < 0 ? 0 : (activeTrackIdx + 1) % tracks.length;
+        playTrack(next);
       });
       document.getElementById('playTrackBtn').addEventListener('click', () => {
         if (activeTrackIdx < 0) { playTrack(0); return; }
@@ -1220,6 +1412,51 @@
         ensureAudio(); rainOn = !rainOn; rainGain.gain.setTargetAtTime(rainOn ? 0.32 : 0, audioCtx.currentTime, 0.3);
         document.getElementById('rainBtn').classList.toggle('active', rainOn);
       });
+      document.getElementById('crackleBtn').addEventListener('click', () => {
+        ensureAudio(); crackleOn = !crackleOn;
+        if (crackleGain) crackleGain.gain.setTargetAtTime(crackleOn ? 0.22 : 0, audioCtx.currentTime, 0.25);
+        document.getElementById('crackleBtn').classList.toggle('active', crackleOn);
+        showWhisper(crackleOn ? '轻轻开启了黑胶炒豆声。' : '关掉了黑胶底噪。');
+      });
+
+      // 自定义墙面挂画（支持从 iPad 相册选图并记忆）
+      function applyWallArt(dataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+          const ctx = c.getContext('2d');
+          const s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 512, 512);
+          const tex = new THREE.CanvasTexture(c);
+          if (tex.colorSpace !== undefined) tex.colorSpace = THREE.SRGBColorSpace;
+          artMeshes.forEach(m => { m.material.map = tex; m.material.needsUpdate = true; });
+        };
+        img.src = dataUrl;
+      }
+      try { const savedArt = localStorage.getItem('my_music_room_art'); if (savedArt) applyWallArt(savedArt); } catch (_) {}
+      document.getElementById('artBtn').addEventListener('click', () => document.getElementById('artFileInput').click());
+      document.getElementById('artFileInput').addEventListener('change', e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const dataUrl = ev.target?.result;
+          if (typeof dataUrl === 'string') {
+            applyWallArt(dataUrl);
+            try { localStorage.setItem('my_music_room_art', dataUrl); } catch (_) {}
+            showWhisper('墙上的挂画已经换好啦。');
+          }
+        };
+        reader.readAsDataURL(f);
+        e.target.value = '';
+      });
+
+      // 听歌笔记（自动保存在本地浏览器）
+      const journalEl = document.getElementById('journalText');
+      try { const savedJ = localStorage.getItem('my_music_room_journal'); if (savedJ !== null) journalEl.value = savedJ; } catch (_) {}
+      journalEl.addEventListener('input', () => {
+        try { localStorage.setItem('my_music_room_journal', journalEl.value); } catch (_) {}
+      });
+
       document.getElementById('moodBtn').addEventListener('click', () => {
         moodIdx = (moodIdx + 1) % MOODS.length; const m = MOODS[moodIdx];
         scene.background.setHex(m.bg); scene.fog.color.setHex(m.bg);
@@ -1241,10 +1478,10 @@
       function animate(ts) {
         const dt = Math.min(0.05, Math.max(0.001, (ts - lastT)/1000)); lastT = ts; tAcc += dt;
 
-        // 直接操控角色前后左右走动（相对当前镜头朝向）
-        const manualInput = moveKeys.fwd || moveKeys.back || moveKeys.left || moveKeys.right;
+        // 直接操控角色前后左右走动（键盘 + 丝滑虚拟摇杆，相对当前镜头朝向）
+        const joyMag = Math.hypot(joyVec.x, joyVec.y);
+        const manualInput = moveKeys.fwd || moveKeys.back || moveKeys.left || moveKeys.right || joyMag > 0.08;
         if (manualInput && viewMode !== 'room') {
-          const spd = 2.6 * dt;
           const fwdX = -Math.sin(followYaw), fwdZ = -Math.cos(followYaw);
           const rightX = Math.cos(followYaw), rightZ = -Math.sin(followYaw);
           let mx = 0, mz = 0;
@@ -1252,7 +1489,13 @@
           if (moveKeys.back)  { mx -= fwdX; mz -= fwdZ; }
           if (moveKeys.left)  { mx -= rightX; mz -= rightZ; }
           if (moveKeys.right) { mx += rightX; mz += rightZ; }
+          if (joyMag > 0.08) {
+            mx += rightX * joyVec.x - fwdX * joyVec.y;
+            mz += rightZ * joyVec.x - fwdZ * joyVec.y;
+          }
           const ml = Math.hypot(mx, mz) || 1;
+          const speedScale = joyMag > 0.08 && !(moveKeys.fwd || moveKeys.back || moveKeys.left || moveKeys.right) ? Math.min(1, joyMag) : 1;
+          const spd = 2.6 * speedScale * dt;
           const [nx, nz] = clampInsideRoom(character.position.x + (mx / ml) * spd, character.position.z + (mz / ml) * spd);
           charTgt.x = nx; charTgt.z = nz;
           charTgt.rotY = Math.atan2(-(mx / ml), -(mz / ml));
@@ -1402,6 +1645,21 @@
         const dp = dustGeo.attributes.position;
         for (let i = 0; i < dustN; i++) { let y = dp.getY(i) + dt*0.05; if (y > 3.6) y = 0.6; dp.setY(i, y); }
         dp.needsUpdate = true;
+
+        // 沙发小猫呼吸与摇尾巴
+        if (catHappy > 0) catHappy = Math.max(0, catHappy - dt);
+        catBody.scale.y = 0.66 + Math.sin(tAcc * 2.2) * 0.035;
+        catTail.rotation.z = Math.sin(tAcc * (catHappy > 0 ? 10 : 1.5)) * (catHappy > 0 ? 0.28 : 0.08);
+
+        // 咖啡热气袅袅上升
+        const sp = steamGeo.attributes.position;
+        for (let i = 0; i < steamN; i++) {
+          let sy = sp.getY(i) + dt * 0.14;
+          let sx = sp.getX(i) + Math.sin(tAcc * 1.8 + i * 1.3) * dt * 0.018;
+          if (sy > 0.92) { sy = 0.58; sx = 0.48 + (Math.random() - 0.5) * 0.05; }
+          sp.setXY(i, sx, sy);
+        }
+        sp.needsUpdate = true;
 
         renderer.render(scene, camera);
         requestAnimationFrame(animate);
