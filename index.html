@@ -304,6 +304,10 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
     (() => {
       function showWhisper(msg) {
@@ -881,6 +885,22 @@
         wallMat.roughness = 0.96;
         wallMat.needsUpdate = true;
       });
+      // 真实编织亚麻地毯贴图（CC0 Poly Haven hessian_230）
+      texLoader.load('./assets/textures/rug/diff.jpg', t => {
+        rugMat.map = applyRepeat(t, 3.6, 2.5, true);
+        rugMat.color.setHex(0xb8afa2);
+        rugMat.needsUpdate = true;
+      });
+      texLoader.load('./assets/textures/rug/nor.jpg', t => {
+        rugMat.normalMap = applyRepeat(t, 3.6, 2.5, false);
+        rugMat.normalScale = new THREE.Vector2(0.75, 0.75);
+        rugMat.needsUpdate = true;
+      });
+      texLoader.load('./assets/textures/rug/rough.jpg', t => {
+        rugMat.roughnessMap = applyRepeat(t, 3.6, 2.5, false);
+        rugMat.roughness = 0.98;
+        rugMat.needsUpdate = true;
+      });
       const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), wallMat); ceiling.rotation.x = Math.PI/2; ceiling.position.y = 4.35; scene.add(ceiling);
       [-2.2, 0, 2.2].forEach(bx => { const beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 10), walnutMat); beam.position.set(bx, 4.26, 0); scene.add(beam); });
       const rug = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.02, 3.4), rugMat); rug.position.set(0, 0.01, 0.45); rug.receiveShadow = true; scene.add(rug);
@@ -1049,12 +1069,26 @@
       consoleGrp.position.set(0, 0, -1.8); scene.add(consoleGrp); tag(consoleGrp, 'console');
 
       const woofers = [];
-      [-1.12, 1.12].forEach(x => {
+      const baffleMat = new THREE.MeshStandardMaterial({ color: 0x161719, roughness: 0.72, metalness: 0.15, envMapIntensity: 0.5 });
+      const coneMat = new THREE.MeshStandardMaterial({ color: 0x222024, roughness: 0.48, metalness: 0.25, envMapIntensity: 0.7 });
+      [-1.02, 1.02].forEach(x => {
         const sp = new THREE.Group();
-        sp.add(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.56, 0.34), blkSteel));
-        const w = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.06, 24), new THREE.MeshStandardMaterial({ color: 0x262528, roughness: 0.6 })); w.rotation.x = -Math.PI/2; w.position.set(0, -0.07, 0.16); sp.add(w); woofers.push(w);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.01, 10, 28), brassMat); ring.position.set(0, -0.07, 0.178); sp.add(ring);
-        sp.position.set(x, 0.96, -1.82); scene.add(sp);
+        const cabBox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.52, 0.30), walnutMat); cabBox.castShadow = true; cabBox.receiveShadow = true; sp.add(cabBox);
+        const baffle = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.46, 0.025), baffleMat); baffle.position.set(0, 0, 0.145); sp.add(baffle);
+        // 低音单元
+        const w = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.05, 32), coneMat); w.rotation.x = -Math.PI/2; w.position.set(0, -0.075, 0.16); sp.add(w); woofers.push(w);
+        const dustCap = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 12), brassMat); dustCap.scale.z = 0.45; dustCap.position.set(0, -0.075, 0.172); sp.add(dustCap);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.008, 12, 36), brassMat); ring.position.set(0, -0.075, 0.162); sp.add(ring);
+        // 丝膜高音单元
+        const tw = new THREE.Mesh(new THREE.SphereGeometry(0.026, 18, 12), metalMat); tw.scale.z = 0.4; tw.position.set(0, 0.125, 0.16); sp.add(tw);
+        const twRing = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.006, 10, 28), brassMat); twRing.position.set(0, 0.125, 0.162); sp.add(twRing);
+        // 倒相孔
+        const port = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.9 })); port.rotation.x = Math.PI/2; port.position.set(0, -0.20, 0.155); sp.add(port);
+        // 黄铜避震脚钉
+        [[-0.12,-0.268,-0.1],[0.12,-0.268,-0.1],[-0.12,-0.268,0.1],[0.12,-0.268,0.1]].forEach(fp => {
+          const ft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.012, 0.018, 12), brassMat); ft.position.set(...fp); sp.add(ft);
+        });
+        sp.position.set(x, 0.955, -1.80); scene.add(sp);
       });
 
       const specBars = [];
@@ -1063,12 +1097,24 @@
         b.position.set(-0.82 + (i/19)*1.64, 0.72, -2.09); b.scale.y = 0.04; scene.add(b); specBars.push(b);
       }
 
-      // ---- 家具 3：立式木钢琴 + 黑键 + 黄铜踏板 + 四腿琴凳 ----
+      // ---- 家具 3：钢琴漆立式钢琴 + 装饰线条 + 黄铜合页踏板 + 软包琴凳 ----
       const piano = new THREE.Group();
-      const pBody = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.22, 0.52), walnutMat); pBody.position.y = 0.61; pBody.castShadow = true; piano.add(pBody);
-      [-0.14, 0, 0.14].forEach(px => { const ped = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.12), brassMat); ped.position.set(px, 0.06, 0.28); piano.add(ped); });
-      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.34), new THREE.MeshStandardMaterial({ map: sheetTex, roughness: 0.9 })); sheet.position.set(0, 1.05, 0.265); piano.add(sheet);
-      const pBed = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.09, 0.38), walnutMat); pBed.position.set(0, 0.72, 0.39); piano.add(pBed);
+      const pianoLacquer = new THREE.MeshPhysicalMaterial({ color: 0x1a1614, roughness: 0.16, metalness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.45 });
+      const pBody = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.22, 0.48), pianoLacquer); pBody.position.y = 0.61; pBody.castShadow = true; pBody.receiveShadow = true; piano.add(pBody);
+      // 顶盖与装饰腰线
+      const pTopLip = new THREE.Mesh(new THREE.BoxGeometry(1.54, 0.045, 0.54), pianoLacquer); pTopLip.position.set(0, 1.23, 0.01); pTopLip.castShadow = true; piano.add(pTopLip);
+      const pHinge = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.44, 10), brassMat); pHinge.rotation.z = Math.PI/2; pHinge.position.set(0, 1.21, 0.255); piano.add(pHinge);
+      const pTrim = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.022, 0.02), brassMat); pTrim.position.set(0, 0.85, 0.242); piano.add(pTrim);
+      // 两侧琴颊与前腿
+      [-0.71, 0.71].forEach(cx => {
+        const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.14, 0.42), pianoLacquer); cheek.position.set(cx, 0.76, 0.36); cheek.castShadow = true; piano.add(cheek);
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.70, 0.07), pianoLacquer); leg.position.set(cx * 0.94, 0.35, 0.46); leg.castShadow = true; piano.add(leg);
+        const caster = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 12), brassMat); caster.rotation.z = Math.PI/2; caster.position.set(cx * 0.94, 0.025, 0.46); piano.add(caster);
+      });
+      // 三枚黄铜踏板 + 护板
+      [-0.14, 0, 0.14].forEach(px => { const ped = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.018, 0.13), brassMat); ped.position.set(px, 0.06, 0.27); piano.add(ped); });
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.34), new THREE.MeshStandardMaterial({ map: sheetTex, roughness: 0.9 })); sheet.position.set(0, 1.05, 0.246); piano.add(sheet);
+      const pBed = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.085, 0.38), pianoLacquer); pBed.position.set(0, 0.71, 0.38); pBed.castShadow = true; piano.add(pBed);
       const keyHit3D = Array(8).fill(0), pKeys3D = [];
       for (let i = 0; i < 8; i++) {
         const kx = -0.56 + i * 0.16;
@@ -1355,6 +1401,48 @@
       scene.add(character);
       character.traverse(c => { if (c.isMesh) c.userData.isCharacter = true; });
       clickables.push(character);
+
+      // 真实骨骼绑定人物模型 (Xbot.glb — 雕塑流线质感，含 idle/walk/agree 真实骨骼动画)
+      let charMixer = null, charActions = {}, charCurAction = null;
+      gltfLoader.load('./assets/models/character/Xbot.glb', gltf => {
+        const model = gltf.scene;
+        model.rotation.y = Math.PI; // -Z 为角色正前方
+        model.scale.setScalar(0.95); // ~1.71m 真实成人身高
+        model.traverse(n => {
+          if (n.isMesh) {
+            n.castShadow = true; n.receiveShadow = true;
+            n.userData.isCharacter = true;
+            if (n.material && n.material.isMeshStandardMaterial) {
+              if (n.name.toLowerCase().includes('joint')) {
+                n.material.color.setHex(0x2a292b);
+                n.material.roughness = 0.55; n.material.metalness = 0.25;
+              } else {
+                n.material.color.setHex(0xcfc6b8);
+                n.material.roughness = 0.42; n.material.metalness = 0.15;
+              }
+              n.material.envMapIntensity = 1.1;
+            }
+          }
+        });
+        charMixer = new THREE.AnimationMixer(model);
+        gltf.animations.forEach(clip => {
+          const act = charMixer.clipAction(clip);
+          charActions[clip.name] = act;
+        });
+        if (charActions.idle) {
+          charActions.idle.play();
+          charCurAction = charActions.idle;
+        }
+        hips.visible = false; // 隐藏方块/球体占位人物
+        character.add(model);
+      });
+      function switchCharAnim(name, fade = 0.25) {
+        const next = charActions[name];
+        if (!next || next === charCurAction) return;
+        next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).fadeIn(fade).play();
+        if (charCurAction) charCurAction.fadeOut(fade);
+        charCurAction = next;
+      }
 
       // 飘浮金色尘埃与咖啡蒸汽
       const dustN = 56, dustPos = new Float32Array(dustN * 3);
@@ -1707,7 +1795,21 @@
         document.getElementById('moodBtn').textContent = m.label;
       });
 
-      function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+      // 电影级后期渲染管线（柔和泛光 + ACES 色调映射）
+      const composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.24, 0.42, 0.90);
+      composer.addPass(bloomPass);
+      composer.addPass(new OutputPass());
+
+      function resize() {
+        const w = window.innerWidth, h = window.innerHeight;
+        renderer.setSize(w, h, false);
+        composer.setSize(w, h);
+        bloomPass.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
       window.addEventListener('resize', resize);
 
       let lastT = performance.now(), tAcc = 0;
@@ -1901,7 +2003,13 @@
         frontWall.visible = viewMode !== 'room';
         baseF.visible = viewMode !== 'room';
 
-        renderer.render(scene, camera);
+        // 驱动真实骨骼动画（idle / walk / agree）
+        if (charMixer) {
+          switchCharAnim(charWave > 0 ? 'agree' : (walking ? 'walk' : 'idle'));
+          charMixer.update(dt);
+        }
+
+        composer.render();
         requestAnimationFrame(animate);
       }
 
