@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LISTENING ROOM · 听音室</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2318191c'/><circle cx='16' cy='16' r='5' fill='%23d8a673'/></svg>" />
-  <script src="./three.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three.module.min.js",
+        "three/addons/": "./lib/"
+      }
+    }
+  </script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -205,9 +212,11 @@
       <button id="crackleBtn" class="btn" title="黑胶底噪">黑胶噪</button>
       <button id="moodBtn" class="btn">深夜暖光</button>
       <button id="artBtn" class="btn" title="从相册换挂画">换挂画</button>
+      <button id="glbBtn" class="btn" title="导入你自己的 .glb / .gltf 3D模型">导入 .glb</button>
       <button id="recBtn" class="btn">● 录制</button>
     </div>
   </div>
+  <div id="glbBadge" class="glass" style="position:fixed;top:58px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;font-size:11px;color:#ede8e0;opacity:0;pointer-events:none;transition:opacity 0.45s ease;z-index:25;letter-spacing:0.03em;">正在加载写实模型…</div>
 
   <div class="joy-base show" id="walkPad">
     <div class="joy-knob" id="joyKnob"></div>
@@ -217,6 +226,7 @@
   <div class="whisper glass" id="whisper"></div>
   <input type="file" id="audioFileInput" accept="audio/*" multiple style="display:none" />
   <input type="file" id="artFileInput" accept="image/*" style="display:none" />
+  <input type="file" id="glbFileInput" accept=".glb,.gltf" style="display:none" />
 
   <div class="bottom-dock">
     <div class="panel glass" id="panel-console">
@@ -290,7 +300,11 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
     (() => {
       function showWhisper(msg) {
         const el = document.getElementById('whisper');
@@ -730,8 +744,9 @@
       // ================================================================
       const canvas = document.getElementById('gl');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
 
       const scene = new THREE.Scene();
@@ -755,6 +770,16 @@
       });
       scene.environment = pmrem.fromScene(envScene, 0.04).texture;
       pmrem.dispose();
+
+      // 真实暖木室内 HDRI 环境反射（CC0 Poly Haven）— 加载后平滑接管 IBL 光照
+      const pmremHDR = new THREE.PMREMGenerator(renderer);
+      pmremHDR.compileEquirectangularShader();
+      new RGBELoader().load('./assets/hdri/brown_photostudio_02_1k.hdr', hdrTex => {
+        const envMap = pmremHDR.fromEquirectangular(hdrTex).texture;
+        scene.environment = envMap;
+        hdrTex.dispose();
+        pmremHDR.dispose();
+      }, undefined, () => { pmremHDR.dispose(); });
 
       const MOODS = [
         { label: '深夜暖光', bg: 0x131418, lamp: 0xeab882, hemiTop: 0x7b869c, hemiBot: 0x261f1a, accent: 0xd8a673, shaft: 0x8ea4c8, shaftOp: 0.09, rain: true, exp: 1.22 },
@@ -815,6 +840,30 @@
 
       // 建筑外壳（地板 + 天花木梁 + 墙面 + 踢脚线 + 地毯）
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), floorMat); floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+      const texLoader = new THREE.TextureLoader();
+      const applyRepeat = (t, rx, ry, isColor) => {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(rx, ry);
+        if (isColor && t.colorSpace !== undefined) t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        return t;
+      };
+      texLoader.load('./assets/textures/floor/diff.jpg', t => {
+        floorMat.map = applyRepeat(t, 4, 4, true);
+        floorMat.color.setHex(0xb8a38d);
+        floorMat.bumpMap = null;
+        floorMat.needsUpdate = true;
+      });
+      texLoader.load('./assets/textures/floor/nor.jpg', t => {
+        floorMat.normalMap = applyRepeat(t, 4, 4, false);
+        floorMat.normalScale = new THREE.Vector2(0.85, 0.85);
+        floorMat.needsUpdate = true;
+      });
+      texLoader.load('./assets/textures/floor/rough.jpg', t => {
+        floorMat.roughnessMap = applyRepeat(t, 4, 4, false);
+        floorMat.roughness = 0.92;
+        floorMat.needsUpdate = true;
+      });
       const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), wallMat); ceiling.rotation.x = Math.PI/2; ceiling.position.y = 4.35; scene.add(ceiling);
       [-2.2, 0, 2.2].forEach(bx => { const beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 10), walnutMat); beam.position.set(bx, 4.26, 0); scene.add(beam); });
       const rug = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.02, 3.4), rugMat); rug.position.set(0, 0.01, 0.45); rug.receiveShadow = true; scene.add(rug);
@@ -936,7 +985,8 @@
 
       // 茶几 + 可点击热咖啡杯(带蒸汽) + 艺术书 + 拇指琴
       const table = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.06, 0.74), walnutMat); table.position.set(0, 0.42, 1.15); table.castShadow = true; table.receiveShadow = true; scene.add(table);
-      [[-0.64,0.21,0.9],[0.64,0.21,0.9],[-0.64,0.21,1.4],[0.64,0.21,1.4]].forEach(p => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.42, 10), blkSteel); l.position.set(...p); scene.add(l); });
+      const tableLegs = [];
+      [[-0.64,0.21,0.9],[0.64,0.21,0.9],[-0.64,0.21,1.4],[0.64,0.21,1.4]].forEach(p => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.014, 0.42, 10), blkSteel); l.position.set(...p); scene.add(l); tableLegs.push(l); });
       const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.11, 20), creamMat); mug.position.set(0.48, 0.505, 1.05);
       mug.userData.action = 'mug'; scene.add(mug); clickables.push(mug);
       // 柔和咖啡蒸汽粒子
@@ -1051,7 +1101,8 @@
       glassPane.userData.action = 'window';
       clickables.push(lPole, lShade, lBase, glassPane);
 
-      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.38, 20), new THREE.MeshStandardMaterial({ color: 0x3b3835, roughness: 0.78 })); pot.position.set(3.05, 0.19, -1.48); pot.castShadow = true; scene.add(pot);
+      const plantGroup = new THREE.Group();
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.38, 20), new THREE.MeshStandardMaterial({ color: 0x3b3835, roughness: 0.78 })); pot.position.set(3.05, 0.19, -1.48); pot.castShadow = true; plantGroup.add(pot);
       const leafMat = new THREE.MeshStandardMaterial({ color: 0x3d5442, roughness: 0.62, side: THREE.DoubleSide });
       const stemMat = new THREE.MeshStandardMaterial({ color: 0x2c3d30, roughness: 0.75 });
       for (let i = 0; i < 6; i++) {
@@ -1059,17 +1110,149 @@
         const h = 0.55 + (i % 3) * 0.18;
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, h, 6), stemMat);
         stem.position.set(3.05 + Math.cos(a) * 0.08, 0.32 + h * 0.45, -1.48 + Math.sin(a) * 0.08);
-        stem.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); scene.add(stem);
+        stem.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); plantGroup.add(stem);
         const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), leafMat);
         leaf.position.set(3.05 + Math.cos(a) * 0.21, 0.32 + h * 0.92, -1.48 + Math.sin(a) * 0.21);
         leaf.scale.set(1.35, 0.14, 0.75);
-        leaf.rotation.set(Math.sin(a) * 0.42, -a, -Math.cos(a) * 0.38); scene.add(leaf);
+        leaf.rotation.set(Math.sin(a) * 0.42, -a, -Math.cos(a) * 0.38); plantGroup.add(leaf);
       }
+      scene.add(plantGroup);
       const artMeshes = [];
       [[-2.85, 2.48, art1], [2.85, 2.48, art2]].forEach(([x, y, tex]) => {
         const fr = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.84, 0.03), blkSteel); fr.position.set(x, y, -2.36); scene.add(fr);
         const cv = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })); cv.position.set(x, y, -2.34); scene.add(cv);
         artMeshes.push(cv);
+      });
+
+      // ================================================================
+      // 3b. 真实 CC0 GLTF 模型自动替换（Poly Haven 1k PBR）
+      // ================================================================
+      const gltfLoader = new GLTFLoader();
+      const glbBadge = document.getElementById('glbBadge');
+      let glbDone = 0; const glbTotal = 10;
+      const tickGlb = () => {
+        glbDone++;
+        renderer.shadowMap.needsUpdate = true;
+        if (glbBadge) {
+          if (glbDone < glbTotal) {
+            glbBadge.textContent = `正在加载写实模型 ${glbDone}/${glbTotal}…`;
+            glbBadge.style.opacity = '0.92';
+          } else {
+            glbBadge.textContent = '写实场景已就绪';
+            setTimeout(() => { glbBadge.style.opacity = '0'; }, 1600);
+          }
+        }
+      };
+      if (glbBadge) { glbBadge.textContent = `正在加载写实模型 0/${glbTotal}…`; glbBadge.style.opacity = '0.92'; }
+
+      function placeNormalizedGLTF(url, opts, onReady) {
+        gltfLoader.load(url, gltf => {
+          const root = gltf.scene;
+          root.traverse(n => {
+            if (n.isMesh) {
+              n.castShadow = opts.castShadow !== false;
+              n.receiveShadow = opts.receiveShadow !== false;
+              if (n.material) {
+                const mats = Array.isArray(n.material) ? n.material : [n.material];
+                mats.forEach(m => { if (m.isMeshStandardMaterial) m.envMapIntensity = opts.env ?? 1.05; });
+              }
+            }
+          });
+          // 先测量原始尺寸并归一化缩放
+          const box = new THREE.Box3().setFromObject(root);
+          const size = new THREE.Vector3(); box.getSize(size);
+          let s = 1;
+          if (opts.targetW && size.x > 0) s = opts.targetW / size.x;
+          else if (opts.targetH && size.y > 0) s = opts.targetH / size.y;
+          else if (opts.targetD && size.z > 0) s = opts.targetD / size.z;
+          root.scale.setScalar(s);
+          // 应用旋转后再对齐底部到 groundY
+          if (opts.rot) root.rotation.set(opts.rot[0], opts.rot[1], opts.rot[2]);
+          root.updateMatrixWorld(true);
+          const box2 = new THREE.Box3().setFromObject(root);
+          const center = new THREE.Vector3(); box2.getCenter(center);
+          const parent = opts.parent || scene;
+          const pos = opts.pos || [0, 0, 0];
+          root.position.set(
+            pos[0] - center.x,
+            (opts.groundY !== undefined ? opts.groundY : pos[1]) - box2.min.y,
+            pos[2] - center.z
+          );
+          if (opts.view) tag(root, opts.view);
+          if (opts.action) {
+            root.traverse(c => { if (c.isMesh) c.userData.action = opts.action; });
+            clickables.push(root);
+          }
+          parent.add(root);
+          if (onReady) onReady(root);
+          tickGlb();
+        }, undefined, () => { tickGlb(); });
+      }
+
+      // 1) 真实布艺沙发（保留沙发上的小猫）
+      placeNormalizedGLTF('./assets/models/sofa_03/sofa_03_1k.gltf', {
+        parent: sofa, targetW: 2.74, pos: [0, 0, 0.04], groundY: 0, rot: [0, Math.PI, 0], view: 'sofa', env: 0.72
+      }, () => {
+        sofa.children.forEach(c => { if (c !== cat && c.isMesh) c.visible = false; });
+      });
+
+      // 2) 真实褶皱亚麻抱枕
+      placeNormalizedGLTF('./assets/models/throw_pillows_01/throw_pillows_01_1k.gltf', {
+        parent: sofa, targetW: 0.68, pos: [-0.88, 0, 0.14], groundY: 0.42, rot: [0, 0.25, 0], view: 'sofa', env: 0.65, castShadow: false
+      });
+
+      // 3) 真实胡桃木茶几
+      placeNormalizedGLTF('./assets/models/modern_coffee_table_01/modern_coffee_table_01_1k.gltf', {
+        targetW: 1.54, pos: [0, 0, 1.15], groundY: 0, env: 1.15
+      }, () => {
+        table.visible = false;
+        tableLegs.forEach(l => l.visible = false);
+      });
+
+      // 4) 真实复古卡带随身听（替换茶几上的方块书本）
+      placeNormalizedGLTF('./assets/models/cassette_player/cassette_player_1k.gltf', {
+        targetW: 0.28, pos: [-0.46, 0, 1.16], groundY: 0.452, rot: [0, 0.22, 0], env: 1.25, castShadow: false
+      }, () => {
+        book1.visible = false;
+        book2.visible = false;
+      });
+
+      // 5) 真实中古胡桃木矮柜（保留顶部的黑胶机、功放、VU表、音箱和频谱）
+      placeNormalizedGLTF('./assets/models/modern_wooden_cabinet/modern_wooden_cabinet_1k.gltf', {
+        parent: consoleGrp, targetW: 2.82, pos: [0, 0, 0], groundY: 0, view: 'console', env: 1.1
+      }, () => {
+        cab.visible = false;
+      });
+
+      // 6) 真实陶瓷花瓶（摆在音响柜右侧）
+      placeNormalizedGLTF('./assets/models/ceramic_vase_01/ceramic_vase_01_1k.gltf', {
+        parent: consoleGrp, targetH: 0.34, pos: [0.95, 0, -0.05], groundY: 0.68, env: 1.35, castShadow: false
+      });
+
+      // 7) 真实盆栽绿植（替换圆球叶子占位）
+      placeNormalizedGLTF('./assets/models/potted_plant_04/potted_plant_04_1k.gltf', {
+        targetH: 1.22, pos: [3.05, 0, -1.48], groundY: 0, rot: [0, -0.5, 0], env: 0.9
+      }, () => {
+        plantGroup.visible = false;
+      });
+
+      // 8) 真实木质弦乐器（替换程序化 8 字形吉他）
+      placeNormalizedGLTF('./assets/models/Ukulele_01/Ukulele_01_1k.gltf', {
+        targetH: 1.02, pos: [2.38, 0, -0.32], groundY: 0.02, rot: [-0.12, -0.52, 0.04], view: 'guitar', env: 1.2
+      }, () => {
+        guitar.visible = false;
+      });
+
+      // 9) 真实现代吊灯（替换半球吊灯罩）
+      placeNormalizedGLTF('./assets/models/modern_ceiling_lamp_01/modern_ceiling_lamp_01_1k.gltf', {
+        targetW: 0.56, pos: [0, 0, 1.15], groundY: 2.66, env: 1.3, castShadow: false
+      }, () => {
+        pend.visible = false;
+      });
+
+      // 10) 真实雕塑木框挂画（侧墙装饰）
+      placeNormalizedGLTF('./assets/models/hanging_picture_frame_01/hanging_picture_frame_01_1k.gltf', {
+        targetH: 0.96, pos: [-4.08, 0, 0.45], groundY: 1.75, rot: [0, Math.PI / 2, 0], env: 0.95, castShadow: false
       });
 
       // ================================================================
@@ -1447,6 +1630,41 @@
           }
         };
         reader.readAsDataURL(f);
+        e.target.value = '';
+      });
+
+      // 自定义导入用户自己的 .glb / .gltf 模型（放到人物正前方地面并自动缩放）
+      document.getElementById('glbBtn').addEventListener('click', () => document.getElementById('glbFileInput').click());
+      document.getElementById('glbFileInput').addEventListener('change', e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const url = URL.createObjectURL(f);
+        const fx = character.position.x - Math.sin(character.rotation.y) * 1.1;
+        const fz = character.position.z - Math.cos(character.rotation.y) * 1.1;
+        const [gx, gz] = clampInsideRoom(fx, fz);
+        showWhisper(`正在导入模型：${f.name}…`);
+        gltfLoader.load(url, gltf => {
+          const root = gltf.scene;
+          root.traverse(n => {
+            if (n.isMesh) {
+              n.castShadow = true; n.receiveShadow = true;
+              if (n.material && n.material.isMeshStandardMaterial) n.material.envMapIntensity = 1.1;
+            }
+          });
+          const box = new THREE.Box3().setFromObject(root);
+          const sz = new THREE.Vector3(); box.getSize(sz);
+          const maxDim = Math.max(sz.x, sz.y, sz.z) || 1;
+          root.scale.setScalar(1.25 / maxDim);
+          root.updateMatrixWorld(true);
+          const box2 = new THREE.Box3().setFromObject(root);
+          const ctr = new THREE.Vector3(); box2.getCenter(ctr);
+          root.position.set(gx - ctr.x, -box2.min.y, gz - ctr.z);
+          scene.add(root);
+          URL.revokeObjectURL(url);
+          showWhisper(`已摆进房间：${f.name.replace(/\.[^.]+$/, '')}`);
+        }, undefined, () => {
+          URL.revokeObjectURL(url);
+          showWhisper('这个模型没能加载成功，请尝试单文件 .glb');
+        });
         e.target.value = '';
       });
 
